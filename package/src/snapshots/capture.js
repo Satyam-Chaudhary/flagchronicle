@@ -1,14 +1,14 @@
-import { getEvaluations, getIdentity } from '../instrumentation/collector.js'
-import { saveSnapshot } from '../storage/database.js'
+import { getEvaluations, getIdentity } from "../instrumentation/collector.js";
+import { saveSnapshot } from "../storage/database.js";
 
-export function buildSnapshot() {
-    const identity = getIdentity()
-    const evaluations = getEvaluations()
+export function buildSnapshot(context = {}) {
+    const identity = getIdentity();
+    const evaluations = getEvaluations();
 
     return {
         id: crypto.randomUUID(),
         createdAt: new Date().toISOString(),
-        source: 'live',
+        source: context.source || "live",
 
         identity: {
             identifier: identity.identifier,
@@ -25,12 +25,13 @@ export function buildSnapshot() {
 
         metadata: {
             url: window.location.href,
+            context: context.event || null,
         },
-    }
+    };
 }
 
-export async function captureSnapshot() {
-    const snapshot = buildSnapshot()
+export async function captureSnapshot(context = {}) {
+    const snapshot = buildSnapshot(context)
 
     await saveSnapshot(snapshot)
 

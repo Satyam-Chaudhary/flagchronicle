@@ -1615,3 +1615,37 @@
     background: rgba(248, 113, 113, 0.12);
     border: 1px solid rgba(248, 113, 113, 0.25);
 }
+
+.timeline-snapshot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 26px;
+    height: 26px;
+
+    margin-left: 8px;
+    padding: 0;
+
+    color: var(--fc-text-muted, #8b949e);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 6px;
+
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.timeline-snapshot:hover {
+    color: var(--fc-accent, #58a6ff);
+    background: rgba(88, 166, 255, 0.1);
+    border-color: rgba(88, 166, 255, 0.25);
+}
+
+.timeline-snapshot:active {
+    transform: scale(0.95);
+}
+
+.timeline-snapshot svg {
+    display: block;
+}

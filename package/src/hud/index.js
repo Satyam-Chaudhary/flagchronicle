@@ -207,19 +207,49 @@ export function mountHUD() {
 
         body.innerHTML = renderTimeline(events, expandedGroups);
 
-        body.querySelectorAll(".timeline-expand").forEach((button) => {
-            button.addEventListener("click", () => {
-                const groupId = button.dataset.groupId;
+body.querySelectorAll(".timeline-expand").forEach((button) => {
+    button.addEventListener("click", () => {
+        const groupId = button.dataset.groupId;
 
-                if (expandedGroups.has(groupId)) {
-                    expandedGroups.delete(groupId);
-                } else {
-                    expandedGroups.add(groupId);
-                }
+        if (expandedGroups.has(groupId)) {
+            expandedGroups.delete(groupId);
+        } else {
+            expandedGroups.add(groupId);
+        }
 
-                renderTimelineView();
-            });
+        renderTimelineView();
+    });
+});
+
+body.querySelectorAll(".timeline-snapshot").forEach((button) => {
+    button.addEventListener("click", async (event) => {
+        event.stopPropagation();
+
+        const eventId = button.dataset.snapshotEvent;
+        const events = await getEvents();
+        const timelineEvent = events.find((item) => item.id === eventId);
+
+        if (!timelineEvent) {
+            alert("Timeline event not found.");
+            return;
+        }
+
+        const snapshot = await captureSnapshot({
+            source: "timeline",
+            event: {
+                id: timelineEvent.id,
+                type: timelineEvent.type,
+                flagName: timelineEvent.flagName,
+                method: timelineEvent.method,
+                result: timelineEvent.result,
+                identity: timelineEvent.identity,
+                timestamp: timelineEvent.timestamp,
+            },
         });
+
+        alert(`Snapshot captured for ${timelineEvent.flagName || "event"}.`);
+    });
+});
     }
     setXraySelectionHandler((flagName) => {
         selectedFlag = flagName;
