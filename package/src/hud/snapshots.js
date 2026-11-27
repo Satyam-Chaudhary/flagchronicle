@@ -1,10 +1,15 @@
-export function renderSnapshots(snapshots) {
+export function renderSnapshots(snapshots, selectedSnapshots = []) {
     return `
         <div class="snapshots-view">
             <h3>Snapshots</h3>
             <p class="subtitle">Saved states of your feature flags.</p>
 
             <button class="capture-snapshot">+ Capture Snapshot</button>
+            ${
+                selectedSnapshots.length === 2
+                    ? `<button class="compare-snapshots">Compare Selected</button>`
+                    : ""
+            }
 
             ${
                 snapshots.length === 0
@@ -17,16 +22,24 @@ export function renderSnapshots(snapshots) {
                     : `
                         <div class="snapshot-list">
                             ${snapshots
-                                .map(
-                                    (snapshot) => `
-                                <div class="snapshot-card" data-snapshot-id="${snapshot.id}">
-                                    <button class="snapshot-delete" data-snapshot-id="${snapshot.id}" title="Delete snapshot">✕</button>
-                                    <strong>${snapshot.identity?.identifier || "Anonymous"}</strong>
-                                    <span>${snapshot.flags.length} flags</span>
-                                    <small>${new Date(snapshot.createdAt).toLocaleString()}</small>
-                                </div>
-                            `,
-                                )
+                                .map((snapshot) => {
+                                    const isSelected =
+                                        selectedSnapshots.includes(snapshot.id);
+
+                                    return `
+                                            <div class="snapshot-card ${isSelected ? "snapshot-selected" : ""}" data-snapshot-id="${snapshot.id}">
+                                                <button class="snapshot-delete" data-snapshot-id="${snapshot.id}" title="Delete snapshot">✕</button>
+                                                <strong>${snapshot.identity?.identifier || "Anonymous"}</strong>
+                                                
+                                                <span>${snapshot.flags.length} flags</span>
+                                                <button class="snapshot-select" data-snapshot-id="${snapshot.id}" title="Select for comparison">
+                                                    ${isSelected ? "Selected ✓" : "Compare"}
+                                                </button>
+                                                <small>${new Date(snapshot.createdAt).toLocaleString()}</small>
+                                                
+                                            </div>
+                                        `;
+                                })
                                 .join("")}
                         </div>
                     `

@@ -28,6 +28,8 @@ import { renderSnapshots } from "./snapshots.js";
 import { getSnapshots, deleteSnapshot } from "../storage/database.js";
 import { captureSnapshot } from "../snapshots/capture.js";
 
+import { compareSnapshots } from "../snapshots/diff.js";
+
 export function mountHUD() {
     if (document.getElementById("flagchronicle-root")) return;
 
@@ -117,6 +119,8 @@ export function mountHUD() {
     let selectedFlag = null;
     let selectedSnapshot = null;
     let activeView = "inspector";
+    let selectedSnapshots = [];
+
     const expandedGroups = new Set();
 
     function updateTimelineButton() {
@@ -443,7 +447,39 @@ export function mountHUD() {
             (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
         );
 
-        body.innerHTML = renderSnapshots(snapshots);
+        body.innerHTML = renderSnapshots(snapshots, selectedSnapshots);
+        const compareButton = body.querySelector(".compare-snapshots");
+
+        compareButton?.addEventListener("click", () => {
+            if (selectedSnapshots.length !== 2) return;
+
+            activeView = "comparison";
+            render();
+        });
+        body.querySelectorAll(".snapshot-select").forEach((button) => {
+            button.addEventListener("click", (event) => {
+                event.stopPropagation();
+
+                const snapshotId = button.dataset.snapshotId;
+
+                if (selectedSnapshots.includes(snapshotId)) {
+                    selectedSnapshots = selectedSnapshots.filter(
+                        (id) => id !== snapshotId,
+                    );
+                } else {
+                    if (selectedSnapshots.length >= 2) {
+                        alert(
+                            "You can only select two snapshots for comparison.",
+                        );
+                        return;
+                    }
+
+                    selectedSnapshots.push(snapshotId);
+                }
+
+                renderSnapshotsView();
+            });
+        });
 
         const captureButton = body.querySelector(".capture-snapshot");
 
@@ -470,7 +506,157 @@ export function mountHUD() {
             });
         });
     }
+    async function renderComparisonView() {
+        const snapshots = await getSnapshots();
 
+        const snapshotA = snapshots.find(
+            (snapshot) => snapshot.id === selectedSnapshots[0],
+        );
+
+        const snapshotB = snapshots.find(
+            (snapshot) => snapshot.id === selectedSnapshots[1],
+        );
+
+        const comparison = compareSnapshots(snapshotA, snapshotB);
+
+        body.innerHTML = `
+        <div class="comparison-view">
+            <div class="comparison-header">
+                <button class="comparison-back">← Back</button>
+                <h3>Snapshot Comparison</h3>
+            </div>
+
+            <div class="comparison-snapshots">
+                <div class="comparison-snapshot">
+                    <span class="comparison-label">Snapshot A</span>
+                    <strong>${new Date(snapshotA.createdAt).toLocaleString()}</strong>
+                    <small>${snapshotA.identity.identifier || "Anonymous"}</small>
+                </div>
+
+                <div class="comparison-divider">→</div>
+
+                <div class="comparison-snapshot">
+                    <span class="comparison-label">Snapshot B</span>
+                    <strong>${new Date(snapshotB.createdAt).toLocaleString()}</strong>
+                    <small>${snapshotB.identity.identifier || "Anonymous"}</small>
+                </div>
+            </div>
+
+            <div class="comparison-summary">
+                <div class="comparison-stat added">
+                    <strong>${comparison.summary.added}</strong>
+                    <span>Added</span>
+                </div>
+
+                <div class="comparison-stat removed">
+                    <strong>${comparison.summary.removed}</strong>
+                    <span>Removed</span>
+                </div>
+
+                <div class="comparison-stat changed">
+                    <strong>${comparison.summary.changed}</strong>
+                    <span>Changed</span>
+                </div>
+            </div>
+
+            <div class="comparison-results">
+                ${
+                    comparison.changes.length === 0
+                        ? `
+                            <div class="comparison-empty">
+                                <h4>No differences found</h4>
+                                <p>These snapshots contain identical flag configurations.</p>
+                            </div>
+                        `
+                        : comparison.changes
+                              .map(
+                                  (change) => `
+                                    <div class="comparison-change">
+                                        <div class="comparison-change-header">
+                                            <strong class="comparison-flag-name">${change.name}</strong>
+                                            <span class="comparison-change-badge ${change.type}">
+                                                ${change.type.toUpperCase()}
+                                            </span>
+                                        </div>
+
+                                        <div class="comparison-change-details">
+                                            ${
+                                                change.type === "added"
+                                                    ? `
+                                                        <div class="comparison-diff-row">
+                                                            <span class="comparison-diff-path">Flag added</span>
+                                                            <span class="comparison-diff-after">New in Snapshot B</span>
+                                                        </div>
+                                                    `
+                                                    : change.type === "removed"
+                                                      ? `
+                                                        <div class="comparison-diff-row">
+                                                            <span class="comparison-diff-path">Flag removed</span>
+                                                            <span class="comparison-diff-before">Present in Snapshot A</span>
+                                                        </div>
+                                                      `
+                                                      : `
+                                                        ${
+                                                            change.stateChanged
+                                                                ? `
+                                                                    <div class="comparison-diff-row">
+                                                                        <span class="comparison-diff-path">enabled</span>
+                                                                        <span class="comparison-diff-before">${change.before.enabled}</span>
+                                                                        <span class="comparison-diff-arrow">→</span>
+                                                                        <span class="comparison-diff-after">${change.after.enabled}</span>
+                                                                    </div>
+                                                                `
+                                                                : ""
+                                                        }
+
+                                                        ${change.valueDifferences
+                                                            .map(
+                                                                (diff) => `
+                                                                    <div class="comparison-diff-row">
+                                                                        <span class="comparison-diff-path">${diff.path}</span>
+                                                                        <span class="comparison-diff-before">${JSON.stringify(diff.before) ?? "undefined"}</span>
+                                                                        <span class="comparison-diff-arrow">→</span>
+                                                                        <span class="comparison-diff-after">${JSON.stringify(diff.after) ?? "undefined"}</span>
+                                                                    </div>
+                                                                `,
+                                                            )
+                                                            .join("")}
+                                                      `
+                                            }
+                                        </div>
+                                    </div>
+                                `,
+                              )
+                              .join("")
+                }
+            </div>
+            <details class="comparison-json">
+                <summary>View Before / After JSON</summary>
+
+                <div class="comparison-json-panels">
+                    <div class="comparison-json-panel before">
+                        <h5>Snapshot A</h5>
+                        <pre>${JSON.stringify(snapshotA.flags, null, 2)}</pre>
+                    </div>
+
+                    <div class="comparison-json-panel after">
+                        <h5>Snapshot B</h5>
+                        <pre>${JSON.stringify(snapshotB.flags, null, 2)}</pre>
+                    </div>
+                </div>
+            </details>
+        </div>
+
+    `;
+
+        body.querySelector(".comparison-back")?.addEventListener(
+            "click",
+            () => {
+                activeView = "snapshots";
+                render();
+            },
+        );
+    }
     function render() {
         if (activeView === "timeline") {
             renderTimelineView();
@@ -483,6 +669,10 @@ export function mountHUD() {
         }
         if (activeView === "snapshots") {
             renderSnapshotsView();
+            return;
+        }
+        if (activeView === "comparison") {
+            renderComparisonView();
             return;
         }
 

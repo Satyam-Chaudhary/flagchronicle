@@ -1219,3 +1219,399 @@
     background: rgba(255, 80, 80, 0.12);
     color: #ff6b6b;
 }
+
+.snapshot-card.snapshot-selected {
+    border: 1px solid var(--accent-color, #6366f1);
+    background: rgba(99, 102, 241, 0.08);
+}
+
+.snapshot-select {
+    width: auto;
+    min-width: 90px;
+    flex: none;
+    padding: 6px 12px;
+    margin: 6px 0;
+    border: 1px solid var(--border-color, #444);
+    border-radius: 7px;
+    background: transparent;
+    color: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.snapshot-select:hover {
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.snapshot-card.snapshot-selected .snapshot-select {
+    border-color: #6366f1;
+    background: rgba(99, 102, 241, 0.12);
+    color: #818cf8;
+}
+
+.snapshot-card.snapshot-selected .snapshot-select:hover {
+    background: rgba(99, 102, 241, 0.2);
+}
+
+/* Snapshot comparison */
+.comparison-view {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.comparison-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.comparison-header h3 {
+    margin: 0;
+}
+
+.comparison-back {
+    width: auto;
+    flex: none;
+    padding: 6px 10px;
+}
+
+.comparison-snapshots {
+    display: flex;
+    align-items: stretch;
+    gap: 12px;
+    min-width: 0;
+}
+
+.comparison-snapshot {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px;
+    border: 1px solid var(--border-color, #333);
+    border-radius: 10px;
+    background: var(--panel-bg, rgba(255, 255, 255, 0.03));
+}
+
+.comparison-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    opacity: 0.65;
+}
+
+.comparison-snapshot strong {
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.comparison-snapshot small {
+    font-size: 12px;
+    opacity: 0.7;
+    overflow-wrap: anywhere;
+}
+
+.comparison-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.6;
+}
+
+.comparison-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.comparison-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 12px;
+    border: 1px solid var(--border-color, #333);
+    border-radius: 10px;
+    min-width: 0;
+}
+
+.comparison-stat strong {
+    font-size: 22px;
+}
+
+.comparison-stat span {
+    font-size: 12px;
+    opacity: 0.7;
+}
+
+.comparison-stat.added strong {
+    color: #4ade80;
+}
+
+.comparison-stat.removed strong {
+    color: #f87171;
+}
+
+.comparison-stat.changed strong {
+    color: #fbbf24;
+}
+
+.comparison-results {
+    width: 100%;
+    border: 1px solid var(--border-color, #333);
+    border-radius: 10px;
+    padding: 16px;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+.comparison-empty {
+    text-align: center;
+    padding: 20px 10px;
+    opacity: 0.75;
+}
+
+.comparison-empty h4 {
+    margin: 0 0 8px;
+}
+
+.comparison-empty p {
+    margin: 0;
+    font-size: 13px;
+}
+
+.compare-snapshots {
+    width: 100%;
+    flex: 1;
+    padding: 10px 14px;
+    margin: 12px 0;
+    border: 1px solid var(--accent-color, #6366f1);
+    border-radius: 8px;
+    background: var(--accent-color, #6366f1);
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+}
+
+.compare-snapshots:hover {
+    opacity: 0.9;
+}
+
+/* Comparison change cards */
+
+.comparison-change {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border-color, #333);
+}
+
+.comparison-change:last-child {
+    border-bottom: none;
+}
+
+.comparison-change-details {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.comparison-diff-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border-color, #333);
+    box-sizing: border-box;
+}
+
+.comparison-diff-path,
+.comparison-diff-before,
+.comparison-diff-after {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    box-sizing: border-box;
+}
+
+.comparison-diff-path {
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.comparison-diff-before,
+.comparison-diff-after {
+    padding: 8px;
+    border-radius: 6px;
+    background: var(--panel-bg, rgba(255, 255, 255, 0.03));
+    font-family: monospace;
+    font-size: 12px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.comparison-diff-arrow {
+    opacity: 0.6;
+}
+
+.comparison-full-flag {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.comparison-full-flag pre {
+    width: 100%;
+    max-width: 100%;
+    max-height: 250px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    box-sizing: border-box;
+    padding: 10px;
+    border-radius: 6px;
+    background: var(--panel-bg, rgba(255, 255, 255, 0.03));
+}
+
+/* JSON dropdown */
+
+.comparison-json {
+    display: block;
+    width: 100%;
+    margin-top: 12px;
+    border: 1px solid var(--border-color, #333);
+    border-radius: 8px;
+    overflow: hidden;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.comparison-json summary {
+    padding: 10px 12px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    background: var(--panel-bg, rgba(255, 255, 255, 0.03));
+    user-select: none;
+}
+
+.comparison-json summary:hover {
+    opacity: 0.85;
+}
+
+.comparison-json-panels {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 12px;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.comparison-json-panel {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.comparison-json-panel h5 {
+    margin: 0 0 8px;
+    font-size: 12px;
+    opacity: 0.7;
+}
+
+.comparison-json-panel pre {
+    width: 100%;
+    margin: 0;
+    padding: 12px;
+    min-width: 0;
+    max-width: 100%;
+    max-height: 250px;
+    overflow: auto;
+    box-sizing: border-box;
+    border-radius: 6px;
+    background: var(--panel-bg, rgba(255, 255, 255, 0.03));
+    font-size: 11px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+/* Comparison card header */
+
+.comparison-change-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    min-width: 0;
+    padding-bottom: 10px;
+    box-sizing: border-box;
+}
+
+.comparison-flag-name {
+    min-width: 0;
+    font-size: 13px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+/* Change badges */
+
+.comparison-change-badge {
+    flex: none;
+    padding: 4px 7px;
+    border-radius: 5px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+}
+
+.comparison-change-badge.changed {
+    color: #fbbf24;
+    background: rgba(251, 191, 36, 0.12);
+    border: 1px solid rgba(251, 191, 36, 0.25);
+}
+
+.comparison-change-badge.added {
+    color: #4ade80;
+    background: rgba(74, 222, 128, 0.12);
+    border: 1px solid rgba(74, 222, 128, 0.25);
+}
+
+.comparison-change-badge.removed {
+    color: #f87171;
+    background: rgba(248, 113, 113, 0.12);
+    border: 1px solid rgba(248, 113, 113, 0.25);
+}
