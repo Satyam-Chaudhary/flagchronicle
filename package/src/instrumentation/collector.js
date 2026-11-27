@@ -1,3 +1,6 @@
+import { saveEvent } from '../storage/database.js'
+
+
 const evaluations = new Map()
 const listeners = new Set()
 
@@ -17,6 +20,16 @@ export function recordEvaluation(name, method, result) {
   }
 
   const timestamp = new Date().toISOString()
+
+  persistEvent({
+    id: crypto.randomUUID(),
+    type: 'evaluation',
+    flagName: name,
+    method,
+    result,
+    identity: identity.identifier,
+    timestamp,
+})
 
   if (method === 'feature') {
     existing.enabled = result
@@ -42,15 +55,24 @@ export function recordEvaluation(name, method, result) {
 }
 
 export function recordIdentity(identifier, traits = {}) {
+  const timestamp = new Date().toISOString()
+
   identity = {
     identifier,
     traits: { ...traits },
-    timestamp: new Date().toISOString(),
+    timestamp,
   }
+
+  persistEvent({
+    id: crypto.randomUUID(),
+    type: 'identity',
+    identifier,
+    traits: { ...traits },
+    timestamp,
+  })
 
   notify()
 }
-
 export function getEvaluations() {
   return Array.from(evaluations.values())
 }
@@ -70,4 +92,10 @@ function notify() {
   listeners.forEach((listener) =>
     listener(getEvaluations(), getIdentity())
   )
+}
+
+function persistEvent(event) {
+    saveEvent(event).catch((error) => {
+        console.error('[FlagChronicle] Failed to persist event:', error)
+    })
 }

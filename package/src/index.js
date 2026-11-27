@@ -1,30 +1,41 @@
 import { instrumentFlagsmith } from './instrumentation/flagsmith.js'
 import { mountHUD } from './hud/index.js'
 import { scanFlagElements, toggleXray } from './xray/index.js'
+import { openDatabase, getEvents } from './storage/database.js'
 
 const FlagChronicle = {
-  attach({ flagsmith }) {
-    if (!flagsmith) {
-      throw new Error('[FlagChronicle] A Flagsmith instance is required.')
-    }
+    async attach({ flagsmith }) {
+        if (!flagsmith) {
+            throw new Error('[FlagChronicle] A Flagsmith instance is required.')
+        }
 
-    instrumentFlagsmith(flagsmith)
-    mountHUD()
+        await openDatabase()
 
-    console.info('[FlagChronicle] Attached successfully.')
-  },
+        instrumentFlagsmith(flagsmith)
+        mountHUD()
 
-  scan() {
-    return scanFlagElements()
-  },
+        console.info('[FlagChronicle] Attached successfully.')
+    },
 
-  enableXray() {
-    toggleXray(true)
-  },
+    async getHistory() {
+        const events = await getEvents()
 
-  disableXray() {
-    toggleXray(false)
-  },
+        return events.sort(
+            (a, b) => new Date(a.timestamp) - new Date(b.timestamp)
+        )
+    },
+
+    scan() {
+        return scanFlagElements()
+    },
+
+    enableXray() {
+        toggleXray(true)
+    },
+
+    disableXray() {
+        toggleXray(false)
+    },
 }
 
 export default FlagChronicle

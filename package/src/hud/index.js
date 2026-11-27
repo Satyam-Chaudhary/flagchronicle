@@ -1,310 +1,204 @@
-import { subscribe } from '../instrumentation/collector.js'
-import hudStyles from './style.css?raw'
+import { subscribe } from "../instrumentation/collector.js";
+import hudStyles from "./style.css?raw";
 import {
     toggleXray,
     isXrayEnabled,
     setXraySelectionHandler,
-} from '../xray/index.js'
-
+} from "../xray/index.js";
+import {
+    renderIdentity,
+    renderFlagList,
+    renderFlagDetail,
+    escapeHTML,
+} from "./inspector.js";
+import { getEvents } from "../storage/database.js";
+import { renderTimeline } from "./timeline.js";
 
 export function mountHUD() {
-    if (document.getElementById('flagchronicle-root')) return
+    if (document.getElementById("flagchronicle-root")) return;
 
-    const host = document.createElement('div')
-    host.id = 'flagchronicle-root'
+    const host = document.createElement("div");
+    host.id = "flagchronicle-root";
 
     Object.assign(host.style, {
-        position: 'fixed',
-        inset: 'auto 24px 24px auto',
-        zIndex: '2147483647',
-    })
+        position: "fixed",
+        inset: "auto 24px 24px auto",
+        zIndex: "2147483647",
+    });
 
-    document.body.appendChild(host)
+    document.body.appendChild(host);
 
-    const shadow = host.attachShadow({ mode: 'open' })
+    const shadow = host.attachShadow({ mode: "open" });
 
     shadow.innerHTML = `
-    <style>${hudStyles}</style>
+        <style>${hudStyles}</style>
 
-    <button class="trigger" title="FlagChronicle">⚑</button>
+        <button class="trigger" title="FlagChronicle">⚑</button>
 
-    <div class="panel">
-      <div class="header">
-        <div>
-          <div class="title">FlagChronicle</div>
-          <div class="subtitle">Live evaluation inspector</div>
+        <div class="panel">
+            <div class="header">
+                <div>
+                    <div class="title">FlagChronicle</div>
+                    <div class="subtitle">Live evaluation inspector</div>
+                </div>
+                <button class="close">×</button>
+            </div>
+
+           <div class="toolbar">
+                <button class="xray-toggle">◉ Enable X-Ray</button>
+                <button class="timeline-toggle">◷ Timeline</button>
+            </div>
+
+            <div class="body"></div>
+
+            <div class="footer">LOCAL DEVELOPMENT · FLAGCHRONICLE</div>
         </div>
-        <button class="close">×</button>
-      </div>
+    `;
 
-      <div class="toolbar">
-  <button class="xray-toggle">◉ Enable X-Ray</button>
-    </div>
-
-      <div class="body"></div>
-
-      <div class="footer">LOCAL DEVELOPMENT · FLAGCHRONICLE</div>
-    </div>
-  `
-
-    const trigger = shadow.querySelector('.trigger')
-    const panel = shadow.querySelector('.panel')
-    const close = shadow.querySelector('.close')
-    const body = shadow.querySelector('.body')
-    const xrayButton = shadow.querySelector('.xray-toggle')
+    const trigger = shadow.querySelector(".trigger");
+    const panel = shadow.querySelector(".panel");
+    const close = shadow.querySelector(".close");
+    const body = shadow.querySelector(".body");
+    const xrayButton = shadow.querySelector(".xray-toggle");
+    const timelineButton = shadow.querySelector(".timeline-toggle");
 
     function updateXrayButton() {
-        const enabled = isXrayEnabled()
+        const enabled = isXrayEnabled();
 
-        xrayButton.textContent = enabled
-            ? '◉ X-Ray Enabled'
-            : '◉ Enable X-Ray'
+        xrayButton.textContent = enabled ? "◉ X-Ray Enabled" : "◉ Enable X-Ray";
 
-        xrayButton.classList.toggle('active', enabled)
+        xrayButton.classList.toggle("active", enabled);
     }
 
-    xrayButton.addEventListener('click', () => {
-        toggleXray(!isXrayEnabled())
-        updateXrayButton()
-    })
+    xrayButton.addEventListener("click", () => {
+        toggleXray(!isXrayEnabled());
+        updateXrayButton();
+    });
 
-    updateXrayButton()
+    updateXrayButton();
 
-    let evaluations = []
+    let evaluations = [];
     let identity = {
         identifier: null,
         traits: {},
         timestamp: null,
+    };
+
+    let selectedFlag = null;
+    let activeView = "inspector";
+    const expandedGroups = new Set();
+
+    function updateTimelineButton() {
+        timelineButton.textContent =
+            activeView === "timeline" ? "← Inspector" : "◷ Timeline";
     }
-    let selectedFlag = null
 
-    trigger.addEventListener('click', () => {
-        panel.classList.toggle('open')
-    })
+    timelineButton.addEventListener("click", () => {
+        activeView = activeView === "timeline" ? "inspector" : "timeline";
+        selectedFlag = null;
+        updateTimelineButton();
+        render();
+    });
+    updateTimelineButton();
 
-    close.addEventListener('click', () => {
-        panel.classList.remove('open')
-    })
+    trigger.addEventListener("click", () => {
+        panel.classList.toggle("open");
+    });
 
-    function renderIdentity() {
-        const traits = identity.traits ?? {}
+    close.addEventListener("click", () => {
+        panel.classList.remove("open");
+    });
 
-        const traitRows = Object.entries(traits)
-            .map(([key, value]) => {
-                let displayValue
-
-                if (value === null) {
-                    displayValue = 'null'
-                } else if (typeof value === 'object') {
-                    displayValue = JSON.stringify(value, null, 2)
-                } else {
-                    displayValue = String(value)
-                }
-
-                return `
-        <div class="trait-row">
-          <div class="trait-key">${escapeHTML(key)}</div>
-          <div class="trait-value">${escapeHTML(displayValue)}</div>
-        </div>
-      `
-            })
-            .join('')
-
-        return `
-    <div class="identity">
-      <div class="identity-title">CURRENT IDENTITY</div>
-
-      <div class="identity-name">
-        ${escapeHTML(identity.identifier ?? 'Anonymous')}
-      </div>
-
-      ${traitRows
-                ? `<div class="traits-list">${traitRows}</div>`
-                : `<div class="empty-traits">No traits available</div>`
-            }
-    </div>
-  `
-    }
     function renderList() {
-        if (!evaluations.length) {
-            body.innerHTML = `
-      ${renderIdentity()}
-
-      <div class="empty">
-        No evaluations captured yet.
-      </div>
-    `
-            return
-        }
-
         body.innerHTML = `
-    ${renderIdentity()}
+        ${renderIdentity(identity)}
+        ${renderFlagList(evaluations)}
+    `;
 
-    <div style="padding:4px 4px 12px;color:#9ca3af;font-size:11px">
-      ${evaluations.length} OBSERVED FLAGS
-    </div>
-
-    ${evaluations.map((evaluation) => {
-            const isBoolean = typeof evaluation.value === 'boolean'
-
-            const badge = isBoolean
-                ? evaluation.value ? 'ON' : 'OFF'
-                : 'VALUE'
-
-            const badgeClass = isBoolean
-                ? evaluation.value ? 'on' : 'off'
-                : 'neutral'
-
-            return `
-        <div class="flag" data-name="${escapeHTML(evaluation.name)}">
-          <div class="flag-name">
-            ${escapeHTML(evaluation.name)}
-          </div>
-
-          <div class="flag-meta">
-            <span>${escapeHTML(evaluation.type)}</span>
-            <span class="badge ${badgeClass}">${badge}</span>
-          </div>
-        </div>
-      `
-        }).join('')}
-  `
-
-        body.querySelectorAll('.flag').forEach((element) => {
-            element.addEventListener('click', () => {
-                selectedFlag = element.dataset.name
-                renderDetail()
-            })
-        })
+        body.querySelectorAll(".flag").forEach((element) => {
+            element.addEventListener("click", () => {
+                selectedFlag = element.dataset.name;
+                renderDetail();
+            });
+        });
     }
 
     function renderDetail() {
         const evaluation = evaluations.find(
-            (item) => item.name === selectedFlag
-        )
+            (item) => item.name === selectedFlag,
+        );
 
         if (!evaluation) {
-            selectedFlag = null
-            renderList()
-            return
+            selectedFlag = null;
+            renderList();
+            return;
         }
 
-        function formatValue(value) {
-            if (value === undefined) return 'Not observed'
-            if (value === null) return 'null'
+        body.innerHTML = renderFlagDetail(evaluation);
 
-            if (typeof value === 'object') {
-                try {
-                    return JSON.stringify(value, null, 2)
-                } catch {
-                    return '[Unable to format value]'
-                }
-            }
-
-            return String(value)
-        }
-
-        const hasBooleanState = typeof evaluation.enabled === 'boolean'
-
-        const enabledDisplay = hasBooleanState
-            ? evaluation.enabled ? 'ENABLED' : 'DISABLED'
-            : 'Not observed'
-
-        const enabledClass = hasBooleanState
-            ? evaluation.enabled ? 'on' : 'off'
-            : 'neutral'
-
-        // null from getValue() isn't useful as a separate value
-        // when the boolean state has already been observed.
-        const displayValue =
-            evaluation.value === null && hasBooleanState
-                ? 'No additional value'
-                : formatValue(evaluation.value)
-
-        const observations = evaluation.observations ?? {}
-
-        const observationRows = Object.keys(observations)
-            .map((method) => `
-    <div class="observation-row">
-      <span class="observation-method">${escapeHTML(method)}</span>
-      <span class="observation-check">✓</span>
-    </div>
-  `)
-            .join('')
-
-        body.innerHTML = `
-    <button class="back">← Back to flags</button>
-
-    <div class="detail-name">
-      ${escapeHTML(evaluation.name)}
-    </div>
-
-    <div class="detail-section">
-      <div class="label">Feature state</div>
-      <div class="badge ${enabledClass}">
-        ${escapeHTML(enabledDisplay)}
-      </div>
-    </div>
-
-    <div class="detail-section">
-      <div class="label">Value</div>
-      <div class="detail-value">
-        ${escapeHTML(displayValue)}
-      </div>
-    </div>
-
-   <div class="detail-section">
-  <div class="label">Observed methods</div>
-  <div class="observations-list">
-    ${observationRows || '<div class="detail-value">None</div>'}
-  </div>
-</div>
-    <div class="detail-section">
-      <div class="label">Last observed</div>
-      <div class="detail-value">
-        ${escapeHTML(evaluation.lastObserved ?? 'Unknown')}
-      </div>
-    </div>
-  `
-
-        body.querySelector('.back').addEventListener('click', () => {
-            selectedFlag = null
-            renderList()
-        })
+        body.querySelector(".back").addEventListener("click", () => {
+            selectedFlag = null;
+            renderList();
+        });
     }
 
+    let timelineRenderId = 0;
+
+    async function renderTimelineView() {
+        const renderId = ++timelineRenderId;
+
+        const events = await getEvents();
+
+        // Prevent an older asynchronous render from overwriting a newer one.
+        if (renderId !== timelineRenderId || activeView !== "timeline") {
+            return;
+        }
+
+        body.innerHTML = renderTimeline(events, expandedGroups);
+
+        body.querySelectorAll(".timeline-expand").forEach((button) => {
+            button.addEventListener("click", () => {
+                const groupId = button.dataset.groupId;
+
+                if (expandedGroups.has(groupId)) {
+                    expandedGroups.delete(groupId);
+                } else {
+                    expandedGroups.add(groupId);
+                }
+
+                renderTimelineView();
+            });
+        });
+    }
     setXraySelectionHandler((flagName) => {
-        selectedFlag = flagName
-        panel.classList.add('open')
-        renderDetail()
-    })
+        selectedFlag = flagName;
+        panel.classList.add("open");
+        renderDetail();
+    });
 
     function render() {
+        if (activeView === "timeline") {
+            renderTimelineView();
+            return;
+        }
+
         if (selectedFlag) {
-            renderDetail()
+            renderDetail();
         } else {
-            renderList()
+            renderList();
         }
     }
 
     const unsubscribe = subscribe((data, identityData) => {
-        evaluations = data
-        identity = identityData
-        render()
-    })
+        evaluations = data;
+        identity = identityData;
+        render();
+    });
+
     host._flagchronicleCleanup = () => {
-        unsubscribe()
-        host.remove()
-    }
+        unsubscribe();
+        host.remove();
+    };
 
-    return host
-}
-
-function escapeHTML(value) {
-    return String(value)
-        .replaceAll('&', '&amp;')
-        .replaceAll('<', '&lt;')
-        .replaceAll('>', '&gt;')
-        .replaceAll('"', '&quot;')
-        .replaceAll("'", '&#039;')
+    return host;
 }

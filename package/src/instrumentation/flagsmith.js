@@ -3,6 +3,8 @@ import {
   recordIdentity,
 } from './collector.js'
 
+
+
 export function instrumentFlagsmith(flagsmith) {
   if (flagsmith.__flagchronicleInstrumented) return
 
