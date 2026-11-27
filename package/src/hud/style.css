@@ -313,19 +313,23 @@
 .toolbar {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 8px;
     padding: 12px 16px;
 }
 
+
 .toolbar button {
     flex: 1;
-    padding: 9px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 38px;
+    padding: 0;
     border: 1px solid #374151;
     border-radius: 8px;
     background: #1f2937;
     color: #e5e7eb;
-    font-size: 12px;
-    font-weight: 500;
     cursor: pointer;
     transition: background .15s, border-color .15s;
 }
@@ -547,4 +551,671 @@
     color: #9ca3af;
     overflow-wrap: anywhere;
     text-align: right;
+}
+
+/* =========================
+   Identity & Trait Sandbox
+========================= */
+
+.sandbox {
+    padding: 16px;
+}
+
+.sandbox-heading {
+    margin-bottom: 20px;
+}
+
+.sandbox-heading h3 {
+    margin: 0 0 8px;
+    font-size: 16px;
+}
+
+.sandbox-heading p {
+    margin: 0;
+    font-size: 12px;
+    opacity: 0.7;
+    line-height: 1.5;
+}
+
+.sandbox-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.sandbox-field label {
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.sandbox-field input,
+.sandbox-field textarea {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #333;
+    border-radius: 8px;
+    background: #111;
+    color: inherit;
+    font: inherit;
+    font-size: 13px;
+}
+
+.sandbox-field textarea {
+    resize: vertical;
+    font-family: monospace;
+    line-height: 1.5;
+}
+
+.sandbox-actions {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+}
+
+.sandbox-actions button {
+    padding: 9px 14px;
+    border: 1px solid #444;
+    border-radius: 8px;
+    cursor: pointer;
+    font: inherit;
+    font-size: 12px;
+}
+
+.sandbox-evaluate {
+    background: #2563eb;
+    color: #fff;
+    border-color: #2563eb !important;
+}
+
+.sandbox-reset {
+    background: transparent;
+    color: inherit;
+}
+
+.sandbox-results h4 {
+    margin: 0 0 14px;
+    font-size: 14px;
+}
+
+.sandbox-flags {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.sandbox-flag {
+    padding: 12px;
+    border: 1px solid #333;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.sandbox-flag.enabled {
+    border-left: 3px solid #22c55e;
+}
+
+.sandbox-flag.disabled {
+    border-left: 3px solid #ef4444;
+}
+
+.sandbox-flag-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.sandbox-flag-header strong {
+    font-size: 13px;
+    word-break: break-word;
+}
+
+.sandbox-flag-status {
+    flex-shrink: 0;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.sandbox-flag.enabled .sandbox-flag-status {
+    background: rgba(34, 197, 94, 0.15);
+    color: #22c55e;
+}
+
+.sandbox-flag.disabled .sandbox-flag-status {
+    background: rgba(239, 68, 68, 0.15);
+    color: #ef4444;
+}
+
+.sandbox-flag-meta {
+    margin-top: 8px;
+    font-size: 11px;
+    opacity: 0.65;
+}
+
+.sandbox-flag-value {
+    margin-top: 12px;
+}
+
+.sandbox-value-label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    opacity: 0.7;
+}
+
+.sandbox-flag-value pre {
+    margin: 0;
+    padding: 10px;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.25);
+    font-size: 11px;
+    line-height: 1.5;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+/* =========================
+   FlagChronicle Sandbox
+========================= */
+
+.sandbox {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.sandbox-heading h3 {
+    margin: 0 0 6px;
+    font-size: 16px;
+}
+
+.sandbox-heading p {
+    margin: 0;
+    color: #9ca3af;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.sandbox-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.sandbox-field label,
+.sandbox-traits-header > label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #cbd5e1;
+}
+
+.sandbox-field input,
+.sandbox-json-editor textarea,
+.trait-key,
+.trait-value {
+    box-sizing: border-box;
+    width: 100%;
+    border: 1px solid #374151;
+    background: #111827;
+    color: #f3f4f6;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 13px;
+    outline: none;
+}
+
+.sandbox-field input:focus,
+.sandbox-json-editor textarea:focus,
+.trait-key:focus,
+.trait-value:focus {
+    border-color: #818cf8;
+    box-shadow: 0 0 0 2px rgba(129, 140, 248, 0.15);
+}
+
+.sandbox-traits-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.sandbox-traits-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.sandbox-trait-mode {
+    display: flex;
+    gap: 4px;
+    padding: 3px;
+    background: #111827;
+    border: 1px solid #374151;
+    border-radius: 8px;
+}
+
+.sandbox-trait-mode button {
+    border: none;
+    background: transparent;
+    color: #9ca3af;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.sandbox-trait-mode button.active {
+    background: #374151;
+    color: #f9fafb;
+}
+
+.sandbox-trait-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.sandbox-trait-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 90px 32px;
+    gap: 6px;
+    align-items: center;
+}
+
+.trait-key,
+.trait-value {
+    min-width: 0;
+}
+
+.sandbox-trait-row select {
+    background: #111827;
+    color: #e5e7eb;
+    border: 1px solid #374151;
+    border-radius: 8px;
+    padding: 9px 6px;
+    font-size: 11px;
+    min-width: 0;
+}
+
+.trait-remove {
+    border: 1px solid #374151;
+    background: #1f2937;
+    color: #f87171;
+    height: 32px;
+    width: 32px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.trait-remove:hover {
+    background: #374151;
+}
+
+.trait-add {
+    margin-top: 10px;
+    width: 100%;
+    padding: 9px;
+    border: 1px dashed #4b5563;
+    border-radius: 8px;
+    background: transparent;
+    color: #cbd5e1;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.trait-add:hover {
+    background: #1f2937;
+    border-color: #818cf8;
+}
+
+.sandbox-json-editor textarea {
+    font-family: monospace;
+    resize: vertical;
+    min-height: 160px;
+    line-height: 1.6;
+}
+
+.sandbox-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.sandbox-evaluate,
+.sandbox-reset {
+    border: 1px solid #374151;
+    padding: 10px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.sandbox-evaluate {
+    background: #6366f1;
+    color: white;
+    border-color: #6366f1;
+    flex: 1;
+}
+
+.sandbox-evaluate:hover {
+    background: #4f46e5;
+}
+
+.sandbox-reset {
+    background: #1f2937;
+    color: #d1d5db;
+}
+
+.sandbox-reset:hover {
+    background: #374151;
+}
+
+.sandbox-results h4 {
+    margin: 0 0 12px;
+    font-size: 13px;
+}
+
+.sandbox-flags {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.sandbox-flag {
+    padding: 12px;
+    border: 1px solid #374151;
+    border-radius: 10px;
+    background: #111827;
+}
+
+.sandbox-flag.enabled {
+    border-left: 3px solid #34d399;
+}
+
+.sandbox-flag.disabled {
+    border-left: 3px solid #f87171;
+}
+
+.sandbox-flag-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.sandbox-flag-header strong {
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.sandbox-flag-status {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 4px 7px;
+    border-radius: 6px;
+    background: #1f2937;
+}
+
+.sandbox-flag-meta {
+    margin-top: 8px;
+    font-size: 11px;
+    color: #9ca3af;
+}
+
+.sandbox-flag-value {
+    margin-top: 10px;
+}
+
+.sandbox-value-label {
+    display: block;
+    font-size: 10px;
+    text-transform: uppercase;
+    color: #9ca3af;
+    margin-bottom: 6px;
+}
+
+.sandbox-flag-value pre {
+    margin: 0;
+    padding: 10px;
+    background: #0b1120;
+    border-radius: 8px;
+    font-size: 11px;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+
+/* Snapshot detail view */
+.snapshot-detail {
+    padding: 16px;
+}
+
+.snapshot-back {
+    background: transparent;
+    border: none;
+    color: #a5b4fc;
+    cursor: pointer;
+    font-size: 13px;
+    padding: 4px 0 12px;
+}
+
+.snapshot-detail h3 {
+    margin: 4px 0 16px;
+    font-size: 16px;
+}
+
+.snapshot-meta {
+    background: #1f2937;
+    border: 1px solid #374151;
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 20px;
+}
+
+.snapshot-meta p {
+    margin: 6px 0;
+    color: #d1d5db;
+    font-size: 12px;
+}
+
+.snapshot-detail h4 {
+    margin: 0 0 12px;
+    color: #e5e7eb;
+}
+
+.snapshot-flags {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.snapshot-flag {
+    background: #111827;
+    border: 1px solid #374151;
+    border-radius: 8px;
+    padding: 12px;
+}
+
+.snapshot-flag-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.snapshot-flag-header strong {
+    color: #f3f4f6;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.snapshot-badge {
+    border-radius: 20px;
+    padding: 3px 8px;
+    font-size: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.snapshot-badge.enabled {
+    background: #064e3b;
+    color: #6ee7b7;
+}
+
+.snapshot-badge.disabled {
+    background: #7f1d1d;
+    color: #fca5a5;
+}
+
+.snapshot-badge.unknown {
+    background: #374151;
+    color: #d1d5db;
+}
+
+.snapshot-flag-value {
+    color: #9ca3af;
+    font-size: 12px;
+    word-break: break-word;
+    white-space: pre-wrap;
+}
+
+/* Snapshot list view */
+.snapshots-view {
+    padding: 16px;
+}
+
+.snapshots-view h3 {
+    margin: 0 0 6px;
+    font-size: 16px;
+    color: #f9fafb;
+}
+
+.snapshots-view .subtitle {
+    margin: 0 0 16px;
+    font-size: 12px;
+    color: #9ca3af;
+}
+
+.capture-snapshot {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1px solid #6366f1;
+    border-radius: 8px;
+    background: #4f46e5;
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-bottom: 16px;
+    transition: background 0.15s;
+}
+
+.capture-snapshot:hover {
+    background: #4338ca;
+}
+
+.snapshot-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.snapshot-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 14px;
+    background: #111827;
+    border: 1px solid #374151;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, transform 0.15s;
+}
+
+.snapshot-card:hover {
+    border-color: #6366f1;
+    background: #1f2937;
+    transform: translateY(-1px);
+}
+
+.snapshot-card strong {
+    color: #f3f4f6;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.snapshot-card span {
+    align-self: flex-start;
+    padding: 4px 8px;
+    background: #312e81;
+    color: #c7d2fe;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.snapshot-card small {
+    color: #9ca3af;
+    font-size: 11px;
+}
+
+.snapshots-view .empty-state {
+    padding: 28px 16px;
+    text-align: center;
+    border: 1px dashed #374151;
+    border-radius: 10px;
+    margin-top: 8px;
+}
+
+.snapshots-view .empty-state h3 {
+    margin-bottom: 8px;
+}
+
+.snapshots-view .empty-state p {
+    color: #9ca3af;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.snapshot-card {
+    position: relative;
+}
+
+.snapshot-delete {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px;
+    min-height: 28px;
+
+    padding: 0 !important;
+    margin: 0;
+    flex: none;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: #999;
+
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.snapshot-delete:hover {
+    background: rgba(255, 80, 80, 0.12);
+    color: #ff6b6b;
 }

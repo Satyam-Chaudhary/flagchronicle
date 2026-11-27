@@ -71,3 +71,46 @@ export async function getEvents() {
         request.onerror = () => reject(request.error)
     })
 }
+
+export async function saveSnapshot(snapshot) {
+    const db = await openDatabase()
+
+    return new Promise((resolve, reject) => {
+        const transaction = db.transaction('snapshots', 'readwrite')
+        const store = transaction.objectStore('snapshots')
+
+        store.put(snapshot)
+
+        transaction.oncomplete = () => resolve()
+        transaction.onerror = () => reject(transaction.error)
+        transaction.onabort = () => reject(transaction.error)
+    })
+}
+
+export async function getSnapshots() {
+    const db = await openDatabase()
+
+    return new Promise((resolve, reject) => {
+        const transaction = db.transaction('snapshots', 'readonly')
+        const store = transaction.objectStore('snapshots')
+        const request = store.getAll()
+
+        request.onsuccess = () => resolve(request.result)
+        request.onerror = () => reject(request.error)
+    })
+}
+
+export async function deleteSnapshot(id) {
+    const db = await openDatabase();
+
+    return new Promise((resolve, reject) => {
+        const transaction = db.transaction("snapshots", "readwrite");
+        const store = transaction.objectStore("snapshots");
+
+        store.delete(id);
+
+        transaction.oncomplete = () => resolve();
+        transaction.onerror = () => reject(transaction.error);
+        transaction.onabort = () => reject(transaction.error);
+    });
+}

@@ -3,6 +3,7 @@ import flagsmith from '@flagsmith/flagsmith'
 import './App.css'
 import FlagChronicle from '../../package/src/index.js'
 
+
 window.FlagChronicle = FlagChronicle
 
 const FLAG_NAMES = [

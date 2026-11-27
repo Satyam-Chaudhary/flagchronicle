@@ -13,6 +13,20 @@ import {
 } from "./inspector.js";
 import { getEvents } from "../storage/database.js";
 import { renderTimeline } from "./timeline.js";
+import {
+    getSandboxState,
+    setSandboxContext,
+    resetSandbox,
+} from "../sandbox/controller.js";
+import {
+    renderSandbox,
+    renderTraitRow,
+    collectKeyValueTraits,
+} from "./sandbox.js";
+
+import { renderSnapshots } from "./snapshots.js";
+import { getSnapshots, deleteSnapshot } from "../storage/database.js";
+import { captureSnapshot } from "../snapshots/capture.js";
 
 export function mountHUD() {
     if (document.getElementById("flagchronicle-root")) return;
@@ -45,8 +59,21 @@ export function mountHUD() {
             </div>
 
            <div class="toolbar">
-                <button class="xray-toggle">◉ Enable X-Ray</button>
-                <button class="timeline-toggle">◷ Timeline</button>
+                <button class="xray-toggle" title="Toggle X-Ray">
+                    <span class="toolbar-icon">◉</span>
+                </button>
+
+                <button class="timeline-toggle" title="View Timeline">
+                    <span class="toolbar-icon">◷</span>
+                </button>
+
+                <button class="sandbox-toggle" title="Open Sandbox">
+                    <span class="toolbar-icon">⚗</span>
+                </button>
+
+                <button class="snapshots-toggle" title="View Snapshots">
+                    <span class="toolbar-icon">▤</span>
+                </button>
             </div>
 
             <div class="body"></div>
@@ -61,15 +88,18 @@ export function mountHUD() {
     const body = shadow.querySelector(".body");
     const xrayButton = shadow.querySelector(".xray-toggle");
     const timelineButton = shadow.querySelector(".timeline-toggle");
+    const sandboxButton = shadow.querySelector(".sandbox-toggle");
+    const snapshotsButton = shadow.querySelector(".snapshots-toggle");
 
     function updateXrayButton() {
         const enabled = isXrayEnabled();
 
-        xrayButton.textContent = enabled ? "◉ X-Ray Enabled" : "◉ Enable X-Ray";
+        xrayButton.querySelector("span:last-child").textContent = enabled
+            ? "X-Ray ON"
+            : "X-Ray";
 
         xrayButton.classList.toggle("active", enabled);
     }
-
     xrayButton.addEventListener("click", () => {
         toggleXray(!isXrayEnabled());
         updateXrayButton();
@@ -85,21 +115,38 @@ export function mountHUD() {
     };
 
     let selectedFlag = null;
+    let selectedSnapshot = null;
     let activeView = "inspector";
     const expandedGroups = new Set();
 
     function updateTimelineButton() {
-        timelineButton.textContent =
-            activeView === "timeline" ? "← Inspector" : "◷ Timeline";
+        timelineButton.classList.toggle("active", activeView === "timeline");
     }
 
     timelineButton.addEventListener("click", () => {
         activeView = activeView === "timeline" ? "inspector" : "timeline";
         selectedFlag = null;
-        updateTimelineButton();
+
+        syncToolbarState();
+        render();
+    });
+
+    sandboxButton.addEventListener("click", () => {
+        activeView = "sandbox";
+        selectedFlag = null;
+
+        syncToolbarState();
+        render();
+    });
+
+    snapshotsButton.addEventListener("click", () => {
+        activeView = "snapshots";
+        selectedFlag = null;
+        syncToolbarState();
         render();
     });
     updateTimelineButton();
+    syncToolbarState();
 
     trigger.addEventListener("click", () => {
         panel.classList.toggle("open");
@@ -176,9 +223,266 @@ export function mountHUD() {
         renderDetail();
     });
 
+    async function renderSandboxView() {
+        let state = getSandboxState();
+
+        if (!state.evaluated) {
+            body.innerHTML = `
+            <div style="padding:16px">
+                <h3>Identity & Trait Sandbox</h3>
+                <p>Evaluating default context...</p>
+            </div>
+        `;
+
+            try {
+                await setSandboxContext(state.identity, state.traits);
+                state = getSandboxState();
+            } catch (error) {
+                body.innerHTML = `
+                <div style="padding:16px">
+                    <h3>Identity & Trait Sandbox</h3>
+                    <p>Evaluation failed: ${escapeHTML(error.message)}</p>
+                </div>
+            `;
+                return;
+            }
+        }
+
+        body.innerHTML = renderSandbox(state);
+        const kvEditor = body.querySelector(".sandbox-kv-editor");
+        const jsonEditor = body.querySelector(".sandbox-json-editor");
+
+        const kvButton = body.querySelector(".trait-mode-kv");
+        const jsonButton = body.querySelector(".trait-mode-json");
+
+        const jsonTextarea = body.querySelector("#sandbox-traits");
+
+        jsonButton.addEventListener("click", () => {
+            try {
+                const traits = collectKeyValueTraits(kvEditor);
+
+                jsonTextarea.value = JSON.stringify(traits, null, 2);
+
+                kvEditor.hidden = true;
+                jsonEditor.hidden = false;
+
+                kvButton.classList.remove("active");
+                jsonButton.classList.add("active");
+            } catch (error) {
+                alert(error.message);
+            }
+        });
+
+        kvButton.addEventListener("click", () => {
+            try {
+                const traits = JSON.parse(jsonTextarea.value);
+
+                if (
+                    traits === null ||
+                    Array.isArray(traits) ||
+                    typeof traits !== "object"
+                ) {
+                    throw new Error("Traits must be a JSON object.");
+                }
+
+                const rows = body.querySelector(".sandbox-trait-rows");
+
+                rows.innerHTML = Object.entries(traits)
+                    .map(([key, value]) => {
+                        const type =
+                            typeof value === "boolean"
+                                ? "boolean"
+                                : typeof value === "number"
+                                  ? "number"
+                                  : "string";
+
+                        return renderTraitRow(key, value, type);
+                    })
+                    .join("");
+
+                jsonEditor.hidden = true;
+                kvEditor.hidden = false;
+
+                jsonButton.classList.remove("active");
+                kvButton.classList.add("active");
+            } catch (error) {
+                alert(`Invalid JSON: ${error.message}`);
+            }
+        });
+
+        const traitRows = body.querySelector(".sandbox-trait-rows");
+        const addTraitButton = body.querySelector(".trait-add");
+
+        addTraitButton?.addEventListener("click", () => {
+            traitRows?.insertAdjacentHTML("beforeend", renderTraitRow());
+        });
+
+        traitRows?.addEventListener("click", (event) => {
+            if (event.target.closest(".trait-remove")) {
+                event.target.closest(".sandbox-trait-row")?.remove();
+            }
+        });
+
+        const identityInput = body.querySelector("#sandbox-identity");
+        const traitsInput = body.querySelector("#sandbox-traits");
+        const evaluateButton = body.querySelector(".sandbox-evaluate");
+        const resetButton = body.querySelector(".sandbox-reset");
+
+        evaluateButton.addEventListener("click", async () => {
+            try {
+                const identityValue = identityInput.value.trim();
+
+                let traitsValue;
+
+                if (!jsonEditor.hidden) {
+                    traitsValue = JSON.parse(jsonTextarea.value);
+
+                    if (
+                        traitsValue === null ||
+                        Array.isArray(traitsValue) ||
+                        typeof traitsValue !== "object"
+                    ) {
+                        throw new Error("Traits must be a JSON object.");
+                    }
+                } else {
+                    traitsValue = collectKeyValueTraits(kvEditor);
+                }
+
+                await setSandboxContext(
+                    identityValue || "anonymous",
+                    traitsValue,
+                );
+
+                renderSandboxView();
+            } catch (error) {
+                alert(`Sandbox error: ${error.message}`);
+            }
+        });
+
+        resetButton.addEventListener("click", async () => {
+            try {
+                await resetSandbox();
+                renderSandboxView();
+            } catch (error) {
+                alert(`Sandbox reset failed: ${error.message}`);
+            }
+        });
+    }
+
+    function syncToolbarState() {
+        timelineButton.classList.toggle("active", activeView === "timeline");
+        sandboxButton.classList.toggle("active", activeView === "sandbox");
+        snapshotsButton.classList.toggle("active", activeView === "snapshots");
+    }
+
+    async function renderSnapshotDetail() {
+        const snapshots = await getSnapshots();
+        const snapshot = snapshots.find((item) => item.id === selectedSnapshot);
+
+        if (!snapshot) {
+            selectedSnapshot = null;
+            renderSnapshotsView();
+            return;
+        }
+
+        body.innerHTML = `
+    <div class="snapshot-detail">
+        <button class="snapshot-back">← Back to snapshots</button>
+
+        <h3>Snapshot Details</h3>
+
+        <div class="snapshot-meta">
+            <p><strong>Identity:</strong> ${escapeHTML(snapshot.identity?.identifier || "Anonymous")}</p>
+            <p><strong>Captured:</strong> ${new Date(snapshot.createdAt).toLocaleString()}</p>
+            <p><strong>Source:</strong> ${escapeHTML(snapshot.source || "Live")}</p>
+        </div>
+
+        <h4>Flags (${snapshot.flags.length})</h4>
+
+        <div class="snapshot-flags">
+            ${snapshot.flags
+                .map((flag) => {
+                    const status =
+                        flag.enabled === undefined
+                            ? "unknown"
+                            : flag.enabled
+                              ? "enabled"
+                              : "disabled";
+
+                    return `
+                    <div class="snapshot-flag">
+                        <div class="snapshot-flag-header">
+                            <strong>${escapeHTML(flag.name)}</strong>
+                            <span class="snapshot-badge ${status}">
+                                ${status.toUpperCase()}
+                            </span>
+                        </div>
+
+                        <div class="snapshot-flag-value">
+                            ${escapeHTML(JSON.stringify(flag.value, null, 2) ?? "undefined")}
+                        </div>
+                    </div>
+                `;
+                })
+                .join("")}
+        </div>
+    </div>
+`;
+        body.querySelector(".snapshot-back").addEventListener("click", () => {
+            selectedSnapshot = null;
+            renderSnapshotsView();
+        });
+    }
+
+    async function renderSnapshotsView() {
+        if (selectedSnapshot) {
+            await renderSnapshotDetail();
+            return;
+        }
+        const snapshots = (await getSnapshots()).sort(
+            (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
+        );
+
+        body.innerHTML = renderSnapshots(snapshots);
+
+        const captureButton = body.querySelector(".capture-snapshot");
+
+        captureButton?.addEventListener("click", async () => {
+            await captureSnapshot();
+            await renderSnapshotsView();
+        });
+        body.querySelectorAll(".snapshot-card").forEach((card) => {
+            card.addEventListener("click", () => {
+                selectedSnapshot = card.dataset.snapshotId;
+                renderSnapshotDetail();
+            });
+        });
+        body.querySelectorAll(".snapshot-delete").forEach((button) => {
+            button.addEventListener("click", async (event) => {
+                event.stopPropagation();
+
+                const snapshotId = button.dataset.snapshotId;
+
+                if (!confirm("Delete this snapshot?")) return;
+
+                await deleteSnapshot(snapshotId);
+                await renderSnapshotsView();
+            });
+        });
+    }
+
     function render() {
         if (activeView === "timeline") {
             renderTimelineView();
+            return;
+        }
+
+        if (activeView === "sandbox") {
+            renderSandboxView();
+            return;
+        }
+        if (activeView === "snapshots") {
+            renderSnapshotsView();
             return;
         }
 
@@ -188,7 +492,6 @@ export function mountHUD() {
             renderList();
         }
     }
-
     const unsubscribe = subscribe((data, identityData) => {
         evaluations = data;
         identity = identityData;
