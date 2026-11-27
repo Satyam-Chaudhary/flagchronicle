@@ -30,6 +30,8 @@ import { captureSnapshot } from "../snapshots/capture.js";
 
 import { compareSnapshots } from "../snapshots/diff.js";
 
+import { replayEvaluation } from "../replay/engine.js";
+
 export function mountHUD() {
     if (document.getElementById("flagchronicle-root")) return;
 
@@ -207,49 +209,178 @@ export function mountHUD() {
 
         body.innerHTML = renderTimeline(events, expandedGroups);
 
-body.querySelectorAll(".timeline-expand").forEach((button) => {
-    button.addEventListener("click", () => {
-        const groupId = button.dataset.groupId;
+        body.querySelectorAll(".timeline-expand").forEach((button) => {
+            button.addEventListener("click", () => {
+                const groupId = button.dataset.groupId;
 
-        if (expandedGroups.has(groupId)) {
-            expandedGroups.delete(groupId);
-        } else {
-            expandedGroups.add(groupId);
-        }
+                if (expandedGroups.has(groupId)) {
+                    expandedGroups.delete(groupId);
+                } else {
+                    expandedGroups.add(groupId);
+                }
 
-        renderTimelineView();
-    });
-});
-
-body.querySelectorAll(".timeline-snapshot").forEach((button) => {
-    button.addEventListener("click", async (event) => {
-        event.stopPropagation();
-
-        const eventId = button.dataset.snapshotEvent;
-        const events = await getEvents();
-        const timelineEvent = events.find((item) => item.id === eventId);
-
-        if (!timelineEvent) {
-            alert("Timeline event not found.");
-            return;
-        }
-
-        const snapshot = await captureSnapshot({
-            source: "timeline",
-            event: {
-                id: timelineEvent.id,
-                type: timelineEvent.type,
-                flagName: timelineEvent.flagName,
-                method: timelineEvent.method,
-                result: timelineEvent.result,
-                identity: timelineEvent.identity,
-                timestamp: timelineEvent.timestamp,
-            },
+                renderTimelineView();
+            });
         });
 
-        alert(`Snapshot captured for ${timelineEvent.flagName || "event"}.`);
-    });
-});
+        body.querySelectorAll(".timeline-snapshot").forEach((button) => {
+            button.addEventListener("click", async (event) => {
+                event.stopPropagation();
+
+                const eventId = button.dataset.snapshotEvent;
+                const events = await getEvents();
+                const timelineEvent = events.find(
+                    (item) => item.id === eventId,
+                );
+
+                if (!timelineEvent) {
+                    alert("Timeline event not found.");
+                    return;
+                }
+
+                const snapshot = await captureSnapshot({
+                    source: "timeline",
+                    event: {
+                        id: timelineEvent.id,
+                        type: timelineEvent.type,
+                        flagName: timelineEvent.flagName,
+                        method: timelineEvent.method,
+                        result: timelineEvent.result,
+                        identity: timelineEvent.identity,
+                        timestamp: timelineEvent.timestamp,
+                    },
+                });
+
+                alert(
+                    `Snapshot captured for ${timelineEvent.flagName || "event"}.`,
+                );
+            });
+        });
+        body.querySelectorAll(".timeline-replay").forEach((button) => {
+            button.addEventListener("click", async (event) => {
+                event.stopPropagation();
+
+                const eventId = button.dataset.replayEvent;
+                const events = await getEvents();
+                const timelineEvent = events.find(
+                    (item) => item.id === eventId,
+                );
+
+                if (!timelineEvent) {
+                    alert("Timeline event not found.");
+                    return;
+                }
+
+                button.disabled = true;
+                button.title = "Replaying...";
+
+                try {
+                    const result = await replayEvaluation(timelineEvent);
+
+                    const originalValue = JSON.stringify(
+                        result.original.result,
+                    );
+                    const replayValue = JSON.stringify(result.replay.result);
+                    const changed = originalValue !== replayValue;
+
+                    body.innerHTML = `
+    <div class="replay-view">
+        <button class="replay-back">← Timeline</button>
+
+        <div class="replay-heading">
+            <div class="replay-heading-label">EVALUATION REPLAY</div>
+            <h3>${escapeHTML(result.flagName)}</h3>
+            <span class="replay-method-badge">
+                ${escapeHTML(
+                    result.method === "feature"
+                        ? "hasFeature()"
+                        : result.method === "value"
+                          ? "getValue()"
+                          : result.method,
+                )}
+            </span>
+        </div>
+
+        <div class="replay-context">
+            <div class="replay-context-item">
+                <span class="replay-context-label">IDENTITY</span>
+                <span class="replay-context-value">
+                    ${escapeHTML(result.original.identity ?? "Anonymous")}
+                </span>
+            </div>
+
+            <div class="replay-context-item">
+                <span class="replay-context-label">TRAITS</span>
+                <pre class="replay-traits">${escapeHTML(
+                    JSON.stringify(
+                        result.original.identityTraits ?? {},
+                        null,
+                        2,
+                    ),
+                )}</pre>
+            </div>
+        </div>
+
+        <div class="replay-comparison">
+            <div class="replay-result original">
+                <div class="replay-card-heading">
+                    <span class="replay-card-label">RECORDED</span>
+                    <h4>Original</h4>
+                </div>
+
+                <pre>${escapeHTML(JSON.stringify(result.original.result, null, 2) ?? "undefined")}</pre>
+
+                <small>
+                    ${escapeHTML(result.original.timestamp ?? "")}
+                </small>
+            </div>
+
+            <div class="replay-result current">
+                <div class="replay-card-heading">
+                    <span class="replay-card-label">RE-EVALUATED</span>
+                    <h4>Replay</h4>
+                </div>
+
+                <pre>${escapeHTML(JSON.stringify(result.replay.result, null, 2) ?? "undefined")}</pre>
+
+                <small>
+                    ${escapeHTML(result.replay.timestamp ?? "")}
+                </small>
+            </div>
+        </div>
+
+        <div class="replay-status ${changed ? "changed" : "unchanged"}">
+            <span class="replay-status-icon">
+                ${changed ? "!" : "✓"}
+            </span>
+            <span>
+                ${changed ? "Evaluation result changed" : "Evaluation result unchanged"}
+            </span>
+        </div>
+
+        <div class="replay-disclaimer">
+            <strong>Replay context</strong>
+            <p>
+                This evaluation was re-executed using the recorded identity and traits
+                against the current Flagsmith configuration. Historical configuration
+                is not restored.
+            </p>
+        </div>
+    </div>
+`;
+
+                    body.querySelector(".replay-back").addEventListener(
+                        "click",
+                        () => {
+                            renderTimelineView();
+                        },
+                    );
+                } catch (error) {
+                    alert(`Replay failed: ${error.message}`);
+                    renderTimelineView();
+                }
+            });
+        });
     }
     setXraySelectionHandler((flagName) => {
         selectedFlag = flagName;

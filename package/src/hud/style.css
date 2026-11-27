@@ -401,7 +401,6 @@
 }
 
 /* Event content */
-
 .timeline-content {
     flex: 1;
     min-width: 0;
@@ -427,27 +426,34 @@
     color: #6b7280;
 }
 
-/* Metadata */
+/* Metadata row */
 
 .timeline-meta {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: 6px;
-    margin-top: 5px;
+    margin-top: 6px;
 }
 
 .timeline-method {
     font-family: monospace;
     font-size: 9px;
-    color: #9ca3af;
-    background: #1f2937;
-    border: 1px solid #374151;
+    color: #c4b5fd;
+    background: #27213b;
+    border: 1px solid #4c3d70;
     border-radius: 4px;
-    padding: 2px 5px;
+    padding: 3px 6px;
+    white-space: nowrap;
 }
 
-/* Boolean results */
+.timeline-label {
+    font-size: 9px;
+    font-weight: 500;
+    color: #6b7280;
+}
+
+/* Enabled status */
 
 .timeline-result-badge {
     display: inline-flex;
@@ -455,37 +461,43 @@
     font-size: 9px;
     font-weight: 700;
     border-radius: 4px;
-    padding: 2px 6px;
+    padding: 3px 6px;
+    white-space: nowrap;
 }
 
 .timeline-result-badge.enabled {
     color: #6ee7b7;
     background: #064e3b;
+    border: 1px solid #065f46;
 }
 
 .timeline-result-badge.disabled {
     color: #fca5a5;
     background: #7f1d1d;
+    border: 1px solid #991b1b;
 }
 
 .timeline-result-badge.unknown {
     color: #fcd34d;
     background: #78350f;
+    border: 1px solid #92400e;
 }
 
-/* Non-boolean values */
+/* Values */
 
 .timeline-result-value {
-    margin-top: 5px;
     font-family: monospace;
     font-size: 10px;
-    line-height: 1.4;
-    color: #9ca3af;
+    line-height: 1.5;
+    color: #d1d5db;
     background: #1f2937;
+    border: 1px solid #374151;
     border-radius: 5px;
-    padding: 6px 8px;
+    padding: 4px 7px;
     overflow-wrap: anywhere;
     white-space: pre-wrap;
+    min-width: 0;
+    max-width: 100%;
 }
 
 /* Identity events */
@@ -505,12 +517,14 @@
     background: #374151;
 }
 
+/* Group expansion */
+
 .timeline-expand {
     border: 1px solid #374151;
     background: #1f2937;
     color: #9ca3af;
     border-radius: 4px;
-    padding: 2px 6px;
+    padding: 3px 6px;
     font-size: 9px;
     cursor: pointer;
     transition: background 0.15s ease, color 0.15s ease;
@@ -533,10 +547,11 @@
 
 .timeline-expanded-event {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    gap: 8px;
-    padding: 4px 0;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 5px 0;
+    min-width: 0;
 }
 
 .timeline-expanded-time {
@@ -550,9 +565,36 @@
     font-size: 9px;
     color: #9ca3af;
     overflow-wrap: anywhere;
-    text-align: right;
 }
 
+/* Replay button alignment */
+
+.timeline-replay {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.timeline-replay:hover {
+    background: var(--surface-hover);
+    border-color: #6366f1;
+    color: #a5b4fc;
+}
+
+.timeline-replay:disabled {
+    opacity: 0.5;
+    cursor: wait;
+}
 /* =========================
    Identity & Trait Sandbox
 ========================= */
@@ -1648,4 +1690,270 @@
 
 .timeline-snapshot svg {
     display: block;
+}
+
+/* Replay */
+
+.replay-view {
+    padding: 12px;
+    animation: replayFadeIn 0.2s ease;
+}
+
+@keyframes replayFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.replay-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 12px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    transition: background 0.15s ease, border-color 0.15s ease;
+    margin-bottom: 18px;
+}
+
+.replay-back:hover {
+    background: var(--surface-hover);
+    border-color: #6366f1;
+}
+.replay-heading {
+    margin-bottom: 18px;
+}
+
+.replay-heading-label {
+    font-size: 9px;
+    letter-spacing: 1.2px;
+    font-weight: 700;
+    color: #818cf8;
+    margin-bottom: 5px;
+}
+
+.replay-heading h3 {
+    font-size: 15px;
+    margin: 0 0 8px;
+    color: var(--text);
+    overflow-wrap: anywhere;
+}
+
+.replay-method-badge {
+    display: inline-block;
+    font-family: monospace;
+    font-size: 10px;
+    color: #c4b5fd;
+    background: #27213b;
+    border: 1px solid #4c3d70;
+    border-radius: 5px;
+    padding: 4px 7px;
+}
+
+/* Context */
+
+.replay-context {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    padding: 12px;
+    margin-bottom: 16px;
+}
+
+.replay-context-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.replay-context-item + .replay-context-item {
+    margin-top: 12px;
+}
+
+.replay-context-label {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    color: var(--muted);
+}
+
+.replay-context-value {
+    font-size: 12px;
+    color: var(--text);
+    overflow-wrap: anywhere;
+}
+
+.replay-traits {
+    margin: 0;
+    padding: 8px;
+    border-radius: 6px;
+    background: var(--background);
+    color: var(--text);
+    font-family: monospace;
+    font-size: 10px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-height: 150px;
+    overflow-y: auto;
+}
+
+/* Comparison */
+
+.replay-comparison {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.replay-result {
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 10px;
+    min-width: 0;
+    background: var(--surface);
+}
+
+.replay-result.original {
+    border-top: 2px solid #6b7280;
+}
+
+.replay-result.current {
+    border-top: 2px solid #818cf8;
+}
+
+.replay-card-heading {
+    margin-bottom: 10px;
+}
+
+.replay-card-label {
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--muted);
+}
+
+.replay-result h4 {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: var(--text);
+}
+
+.replay-result pre {
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: 11px;
+    line-height: 1.5;
+    padding: 9px;
+    border-radius: 6px;
+    background: var(--background);
+    color: var(--text);
+    border: 1px solid var(--border);
+    overflow-x: auto;
+    min-height: 40px;
+}
+
+.replay-result small {
+    display: block;
+    opacity: 0.6;
+    margin-top: 8px;
+    font-size: 9px;
+    overflow-wrap: anywhere;
+}
+
+/* Status */
+
+.replay-status {
+    margin-top: 14px;
+    padding: 12px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.replay-status.unchanged {
+    color: #6ee7b7;
+    background: #064e3b22;
+    border: 1px solid #16a34a;
+}
+
+.replay-status.changed {
+    color: #fca5a5;
+    background: #7f1d1d22;
+    border: 1px solid #dc2626;
+}
+
+.replay-status-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+/* Explanation */
+
+.replay-disclaimer {
+    margin-top: 14px;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-size: 10px;
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+.replay-disclaimer strong {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--text);
+    font-size: 10px;
+}
+
+.replay-disclaimer p {
+    margin: 0;
+}
+
+.timeline-replay {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.timeline-replay:hover {
+    background: var(--surface-hover);
+    border-color: #6366f1;
+    color: #a5b4fc;
+}
+
+.timeline-replay:disabled {
+    opacity: 0.5;
+    cursor: wait;
 }

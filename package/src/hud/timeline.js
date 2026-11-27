@@ -1,16 +1,20 @@
 import { escapeHTML } from "./inspector.js";
 
-function formatResult(result) {
-    if (typeof result === "boolean") {
-        return `
-            <span class="timeline-result-badge ${result ? "enabled" : "disabled"}">
-                ${result ? "ON" : "OFF"}
-            </span>
-        `;
+function formatEnabled(enabled) {
+    if (typeof enabled !== "boolean") {
+        return `<span class="timeline-result-badge unknown">UNKNOWN</span>`;
     }
 
+    return `
+        <span class="timeline-result-badge ${enabled ? "enabled" : "disabled"}">
+            ${enabled ? "ON" : "OFF"}
+        </span>
+    `;
+}
+
+function formatValue(result) {
     if (result === null || result === undefined) {
-        return `<span class="timeline-result-badge unknown">NULL</span>`;
+        return `<span class="timeline-result-value">null</span>`;
     }
 
     const value = typeof result === "string" ? result : JSON.stringify(result);
@@ -19,6 +23,32 @@ function formatResult(result) {
         <div class="timeline-result-value">
             ${escapeHTML(value)}
         </div>
+    `;
+}
+
+function replayButton(event) {
+    return `
+        <button
+            class="timeline-replay"
+            data-replay-event="${escapeHTML(event.id)}"
+            title="Replay this evaluation"
+            aria-label="Replay evaluation"
+        >
+            <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+            >
+                <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+                <path d="M21 3v6h-6"/>
+            </svg>
+        </button>
     `;
 }
 
@@ -99,6 +129,18 @@ export function renderTimeline(events = [], expandedGroups = new Set()) {
                     const groupId = event.id;
                     const isExpanded = expandedGroups.has(groupId);
 
+                    const methodLabel =
+                        event.method === "feature"
+                            ? "hasFeature()"
+                            : event.method === "value"
+                              ? "getValue()"
+                              : (event.method ?? "unknown");
+
+                    const enabled =
+                        event.method === "feature"
+                            ? event.result
+                            : event.enabled;
+
                     return `
                         <div class="timeline-item ${isIdentity ? "identity-event" : ""}">
                             <div class="timeline-marker"></div>
@@ -122,27 +164,28 @@ export function renderTimeline(events = [], expandedGroups = new Set()) {
                                                 : "",
                                         )}
                                     </div>
-                                        <button
-                                            class="timeline-snapshot"
-                                            data-snapshot-event="${escapeHTML(groupId)}"
-                                            title="Capture snapshot of current state"
-                                            aria-label="Capture snapshot"
+
+                                    <button
+                                        class="timeline-snapshot"
+                                        data-snapshot-event="${escapeHTML(groupId)}"
+                                        title="Capture snapshot of current state"
+                                        aria-label="Capture snapshot"
+                                    >
+                                        <svg
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            width="14"
+                                            height="14"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="1.8"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
                                         >
-                                            <svg
-                                                xmlns="http://www.w3.org/2000/svg"
-                                                width="14"
-                                                height="14"
-                                                viewBox="0 0 24 24"
-                                                fill="none"
-                                                stroke="currentColor"
-                                                stroke-width="1.8"
-                                                stroke-linecap="round"
-                                                stroke-linejoin="round"
-                                            >
-                                                <path d="M14.5 4h-5L7.5 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3.5z"/>
-                                                <circle cx="12" cy="13" r="3.5"/>
-                                            </svg>
-                                        </button>                                
+                                            <path d="M14.5 4h-5L7.5 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3.5z"/>
+                                            <circle cx="12" cy="13" r="3.5"/>
+                                        </svg>
+                                    </button>
                                 </div>
 
                                 ${
@@ -153,54 +196,113 @@ export function renderTimeline(events = [], expandedGroups = new Set()) {
                                             </div>
                                           `
                                         : `
-                                           <div class="timeline-meta">
-    <span class="timeline-method">
-        ${escapeHTML(event.method ?? "unknown")}
-    </span>
+                                            <div class="timeline-meta">
+                                                <span class="timeline-method">
+                                                    ${escapeHTML(methodLabel)}
+                                                </span>
 
-    ${formatResult(event.result)}
+                                                <span class="timeline-label">
+                                                    Enabled:
+                                                </span>
 
-    ${
-        count > 1
-            ? `
-                <button
-                    class="timeline-expand"
-                    data-group-id="${escapeHTML(groupId)}"
-                >
-                    ${count} evaluations ${isExpanded ? "▲" : "▼"}
-                </button>
-              `
-            : ""
-    }
-</div>
+                                                ${formatEnabled(enabled)}
 
-${
-    count > 1 && isExpanded
-        ? `
-            <div class="timeline-expanded">
-                ${group.events
-                    .map(
-                        (individualEvent) => `
-                    <div class="timeline-expanded-event">
-                        <span class="timeline-expanded-time">
-                            ${escapeHTML(
-                                new Date(
-                                    individualEvent.timestamp,
-                                ).toLocaleTimeString(),
-                            )}
-                        </span>
+                                                ${
+                                                    event.method === "value"
+                                                        ? `
+                                                            <span class="timeline-label">
+                                                                Value:
+                                                            </span>
 
-                        <span class="timeline-expanded-identity">
-                            ${escapeHTML(individualEvent.identity ?? "Unknown identity")}
-                        </span>
-                    </div>
-                `,
-                    )
-                    .join("")}
-            </div>
-          `
-        : ""
-}
+                                                            ${formatValue(event.result)}
+                                                          `
+                                                        : ""
+                                                }
+
+                                                ${
+                                                    count === 1
+                                                        ? replayButton(event)
+                                                        : ""
+                                                }
+
+                                                ${
+                                                    count > 1
+                                                        ? `
+                                                            <button
+                                                                class="timeline-expand"
+                                                                data-group-id="${escapeHTML(groupId)}"
+                                                            >
+                                                                ${count} evaluations ${isExpanded ? "▲" : "▼"}
+                                                            </button>
+                                                          `
+                                                        : ""
+                                                }
+                                            </div>
+
+                                            ${
+                                                count > 1 && isExpanded
+                                                    ? `
+                                                        <div class="timeline-expanded">
+                                                            ${group.events
+                                                                .map(
+                                                                    (
+                                                                        individualEvent,
+                                                                    ) => {
+                                                                        const individualMethod =
+                                                                            individualEvent.method ===
+                                                                            "feature"
+                                                                                ? "hasFeature()"
+                                                                                : individualEvent.method ===
+                                                                                    "value"
+                                                                                  ? "getValue()"
+                                                                                  : (individualEvent.method ??
+                                                                                    "unknown");
+
+                                                                        const individualEnabled =
+                                                                            individualEvent.method ===
+                                                                            "feature"
+                                                                                ? individualEvent.result
+                                                                                : individualEvent.enabled;
+
+                                                                        return `
+                                                                            <div class="timeline-expanded-event">
+                                                                                <span class="timeline-expanded-time">
+                                                                                    ${escapeHTML(
+                                                                                        new Date(
+                                                                                            individualEvent.timestamp,
+                                                                                        ).toLocaleTimeString(),
+                                                                                    )}
+                                                                                </span>
+
+                                                                                <span class="timeline-expanded-identity">
+                                                                                    ${escapeHTML(individualEvent.identity ?? "Unknown identity")}
+                                                                                </span>
+
+                                                                                <span class="timeline-method">
+                                                                                    ${escapeHTML(individualMethod)}
+                                                                                </span>
+
+                                                                                ${formatEnabled(individualEnabled)}
+
+                                                                                ${
+                                                                                    individualEvent.method ===
+                                                                                    "value"
+                                                                                        ? formatValue(
+                                                                                              individualEvent.result,
+                                                                                          )
+                                                                                        : ""
+                                                                                }
+
+                                                                                ${replayButton(individualEvent)}
+                                                                            </div>
+                                                                        `;
+                                                                    },
+                                                                )
+                                                                .join("")}
+                                                        </div>
+                                                      `
+                                                    : ""
+                                            }
                                           `
                                 }
                             </div>

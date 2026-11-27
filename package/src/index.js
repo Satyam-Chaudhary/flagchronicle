@@ -2,6 +2,7 @@ import { instrumentFlagsmith } from './instrumentation/flagsmith.js'
 import { mountHUD } from './hud/index.js'
 import { scanFlagElements, toggleXray } from './xray/index.js'
 import { openDatabase, getEvents } from './storage/database.js'
+// import { replayEvaluation } from './replay/engine.js'
 
 const FlagChronicle = {
     async attach({ flagsmith }) {
@@ -24,6 +25,9 @@ const FlagChronicle = {
             (a, b) => new Date(a.timestamp) - new Date(b.timestamp)
         )
     },
+//     async replay(event) {
+//     return replayEvaluation(event)
+// },
 
     scan() {
         return scanFlagElements()
@@ -36,6 +40,7 @@ const FlagChronicle = {
     disableXray() {
         toggleXray(false)
     },
+    
 }
 
 export default FlagChronicle
