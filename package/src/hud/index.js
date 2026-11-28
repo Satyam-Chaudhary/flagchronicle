@@ -198,6 +198,84 @@ export function mountHUD() {
         });
     }
 
+    async function showReplayResult(result, backAction) {
+        const changed =
+            JSON.stringify(result.original.result) !==
+            JSON.stringify(result.replay.result);
+
+        body.innerHTML = `
+            <div class="replay-view">
+                <button class="replay-back">← Back</button>
+
+                <div class="replay-heading">
+                    <div class="replay-heading-label">EVALUATION REPLAY</div>
+                    <h3>${escapeHTML(result.flagName)}</h3>
+                    <span class="replay-method-badge">
+                        ${escapeHTML(
+                            result.method === "feature"
+                                ? "hasFeature()"
+                                : result.method === "value"
+                                  ? "getValue()"
+                                  : result.method,
+                        )}
+                    </span>
+                </div>
+
+                <div class="replay-context">
+                    <div class="replay-context-item">
+                        <span class="replay-context-label">IDENTITY</span>
+                        <span class="replay-context-value">
+                            ${escapeHTML(result.original.identity ?? "Anonymous")}
+                        </span>
+                    </div>
+
+                    <div class="replay-context-item">
+                        <span class="replay-context-label">TRAITS</span>
+                        <pre class="replay-traits">${escapeHTML(
+                            JSON.stringify(result.original.identityTraits ?? {}, null, 2),
+                        )}</pre>
+                    </div>
+                </div>
+
+                <div class="replay-comparison">
+                    <div class="replay-result original">
+                        <div class="replay-card-heading">
+                            <span class="replay-card-label">RECORDED</span>
+                            <h4>Original</h4>
+                        </div>
+                        <pre>${escapeHTML(JSON.stringify(result.original.result, null, 2) ?? "undefined")}</pre>
+                        <small>${escapeHTML(result.original.timestamp ?? "")}</small>
+                    </div>
+
+                    <div class="replay-result current">
+                        <div class="replay-card-heading">
+                            <span class="replay-card-label">RE-EVALUATED</span>
+                            <h4>Replay</h4>
+                        </div>
+                        <pre>${escapeHTML(JSON.stringify(result.replay.result, null, 2) ?? "undefined")}</pre>
+                        <small>${escapeHTML(result.replay.timestamp ?? "")}</small>
+                    </div>
+                </div>
+
+                <div class="replay-status ${changed ? "changed" : "unchanged"}">
+                    <span class="replay-status-icon">${changed ? "!" : "✓"}</span>
+                    <span>${changed ? "Evaluation result changed" : "Evaluation result unchanged"}</span>
+                </div>
+
+                <div class="replay-disclaimer">
+                    <strong>Replay context</strong>
+                    <p>
+                        This evaluation was re-executed using the recorded identity and traits
+                        against the current Flagsmith configuration. Historical configuration
+                        is not restored.
+                    </p>
+                </div>
+            </div>
+        `;
+
+        body.querySelector(".replay-back").addEventListener("click", backAction);
+    }
+
     let timelineRenderId = 0;
 
     async function renderTimelineView() {
@@ -279,105 +357,9 @@ export function mountHUD() {
 
                 try {
                     const result = await replayEvaluation(timelineEvent);
-
-                    const originalValue = JSON.stringify(
-                        result.original.result,
-                    );
-                    const replayValue = JSON.stringify(result.replay.result);
-                    const changed = originalValue !== replayValue;
-
-                    body.innerHTML = `
-    <div class="replay-view">
-        <button class="replay-back">← Timeline</button>
-
-        <div class="replay-heading">
-            <div class="replay-heading-label">EVALUATION REPLAY</div>
-            <h3>${escapeHTML(result.flagName)}</h3>
-            <span class="replay-method-badge">
-                ${escapeHTML(
-                    result.method === "feature"
-                        ? "hasFeature()"
-                        : result.method === "value"
-                          ? "getValue()"
-                          : result.method,
-                )}
-            </span>
-        </div>
-
-        <div class="replay-context">
-            <div class="replay-context-item">
-                <span class="replay-context-label">IDENTITY</span>
-                <span class="replay-context-value">
-                    ${escapeHTML(result.original.identity ?? "Anonymous")}
-                </span>
-            </div>
-
-            <div class="replay-context-item">
-                <span class="replay-context-label">TRAITS</span>
-                <pre class="replay-traits">${escapeHTML(
-                    JSON.stringify(
-                        result.original.identityTraits ?? {},
-                        null,
-                        2,
-                    ),
-                )}</pre>
-            </div>
-        </div>
-
-        <div class="replay-comparison">
-            <div class="replay-result original">
-                <div class="replay-card-heading">
-                    <span class="replay-card-label">RECORDED</span>
-                    <h4>Original</h4>
-                </div>
-
-                <pre>${escapeHTML(JSON.stringify(result.original.result, null, 2) ?? "undefined")}</pre>
-
-                <small>
-                    ${escapeHTML(result.original.timestamp ?? "")}
-                </small>
-            </div>
-
-            <div class="replay-result current">
-                <div class="replay-card-heading">
-                    <span class="replay-card-label">RE-EVALUATED</span>
-                    <h4>Replay</h4>
-                </div>
-
-                <pre>${escapeHTML(JSON.stringify(result.replay.result, null, 2) ?? "undefined")}</pre>
-
-                <small>
-                    ${escapeHTML(result.replay.timestamp ?? "")}
-                </small>
-            </div>
-        </div>
-
-        <div class="replay-status ${changed ? "changed" : "unchanged"}">
-            <span class="replay-status-icon">
-                ${changed ? "!" : "✓"}
-            </span>
-            <span>
-                ${changed ? "Evaluation result changed" : "Evaluation result unchanged"}
-            </span>
-        </div>
-
-        <div class="replay-disclaimer">
-            <strong>Replay context</strong>
-            <p>
-                This evaluation was re-executed using the recorded identity and traits
-                against the current Flagsmith configuration. Historical configuration
-                is not restored.
-            </p>
-        </div>
-    </div>
-`;
-
-                    body.querySelector(".replay-back").addEventListener(
-                        "click",
-                        () => {
-                            renderTimelineView();
-                        },
-                    );
+                    await showReplayResult(result, () => {
+                        renderTimelineView();
+                    });
                 } catch (error) {
                     alert(`Replay failed: ${error.message}`);
                     renderTimelineView();
@@ -673,6 +655,34 @@ export function mountHUD() {
             await captureSnapshot();
             await renderSnapshotsView();
         });
+        body.querySelectorAll(".snapshot-replay").forEach((button) => {
+            button.addEventListener("click", async (event) => {
+                event.stopPropagation();
+
+                const snapshotId = button.dataset.snapshotId;
+                const snapshots = await getSnapshots();
+                const snapshot = snapshots.find((item) => item.id === snapshotId);
+                const evaluationEvent = snapshot?.metadata?.context;
+
+                if (!evaluationEvent) {
+                    alert("Replay context not found.");
+                    return;
+                }
+
+                button.disabled = true;
+
+                try {
+                    const result = await replayEvaluation(evaluationEvent);
+                    await showReplayResult(result, () => {
+                        renderSnapshotsView();
+                    });
+                } catch (error) {
+                    alert(`Replay failed: ${error.message}`);
+                    renderSnapshotsView();
+                }
+            });
+        });
+
         body.querySelectorAll(".snapshot-card").forEach((card) => {
             card.addEventListener("click", () => {
                 selectedSnapshot = card.dataset.snapshotId;

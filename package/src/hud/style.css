@@ -2270,3 +2270,243 @@
 .sandbox-evaluations-content[hidden] {
     display: none !important;
 }
+
+/* =========================
+   Context Delta
+========================= */
+
+.lc-trait-delta {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 16px;
+    border-top: 1px solid #374151;
+}
+
+.lc-trait-delta-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.lc-trait-delta-heading h4 {
+    margin: 0 0 5px;
+    color: #f3f4f6;
+    font-size: 13px;
+}
+
+.lc-trait-delta-heading p {
+    margin: 0;
+    color: #9ca3af;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.lc-trait-delta-count {
+    flex-shrink: 0;
+    padding: 5px 8px;
+    border: 1px solid #374151;
+    border-radius: 20px;
+    background: #111827;
+    color: #d1d5db;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.lc-trait-delta-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.lc-trait-delta-summary span {
+    padding: 4px 7px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.lc-trait-delta-summary .changed {
+    color: #fbbf24;
+    background: rgba(245, 158, 11, 0.10);
+}
+
+.lc-trait-delta-summary .added {
+    color: #34d399;
+    background: rgba(52, 211, 153, 0.10);
+}
+
+.lc-trait-delta-summary .removed {
+    color: #f87171;
+    background: rgba(248, 113, 113, 0.10);
+}
+
+.lc-trait-delta-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.lc-trait-delta-card {
+    min-width: 0;
+    padding: 10px;
+    border: 1px solid #374151;
+    border-radius: 10px;
+    background: #111827;
+}
+
+.lc-trait-delta-card.added {
+    border-left: 3px solid #34d399;
+}
+
+.lc-trait-delta-card.removed {
+    border-left: 3px solid #f87171;
+}
+
+.lc-trait-delta-card.changed {
+    border-left: 3px solid #f59e0b;
+}
+
+.lc-trait-delta-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.lc-trait-delta-header strong {
+    min-width: 0;
+    color: #f3f4f6;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.lc-trait-delta-values {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 16px minmax(0, 1fr);
+    align-items: stretch;
+    gap: 8px;
+}
+
+.lc-trait-delta-side {
+    min-width: 0;
+    padding: 8px;
+    border: 1px solid #2d3748;
+    border-radius: 8px;
+    background: #0b1120;
+}
+
+.lc-trait-delta-side label {
+    display: block;
+    margin-bottom: 6px;
+    color: #9ca3af;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.lc-trait-delta-side pre {
+    margin: 0;
+    color: #e5e7eb;
+    font-family: monospace;
+    font-size: 11px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    max-height: 180px;
+    overflow-y: auto;
+}
+
+.lc-trait-delta-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #6b7280;
+    font-size: 13px;
+}
+
+.lc-trait-delta-empty {
+    padding: 14px;
+    border: 1px solid #374151;
+    border-radius: 10px;
+    background: #111827;
+    text-align: center;
+}
+
+.lc-trait-delta-empty strong {
+    display: block;
+    color: #d1d5db;
+    font-size: 12px;
+    margin-bottom: 5px;
+}
+
+.lc-trait-delta-empty p {
+    margin: 0;
+    color: #9ca3af;
+    font-size: 11px;
+}
+
+/* Context Delta responsive layout */
+
+@media (max-width: 480px) {
+    .lc-trait-delta-heading {
+        align-items: flex-start;
+    }
+
+    .lc-trait-delta-values {
+        grid-template-columns: 1fr;
+        gap: 6px;
+    }
+
+    .lc-trait-delta-arrow {
+        transform: rotate(90deg);
+    }
+}
+
+.lc-trait-missing {
+    display: inline-block;
+    color: #6b7280;
+    font-style: italic;
+}
+
+/* Snapshot replay action */
+.snapshot-replay {
+    position: absolute;
+    top: 8px;
+    right: 42px;
+
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px;
+    min-height: 28px;
+
+    padding: 0 !important;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid #374151;
+    border-radius: 7px;
+    background: #1f2937;
+    color: #a5b4fc;
+
+    cursor: pointer;
+    font-size: 16px;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.snapshot-replay:hover {
+    background: #312e81;
+    border-color: #6366f1;
+    color: #e0e7ff;
+}
+
+.snapshot-replay:disabled {
+    opacity: 0.5;
+    cursor: wait;
+}

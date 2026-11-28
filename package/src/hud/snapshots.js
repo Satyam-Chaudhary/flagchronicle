@@ -35,6 +35,13 @@ export function renderSnapshots(snapshots, selectedSnapshots = []) {
                                                 <button class="snapshot-select" data-snapshot-id="${snapshot.id}" title="Select for comparison">
                                                     ${isSelected ? "Selected ✓" : "Compare"}
                                                 </button>
+                                                ${
+                                                    snapshot.metadata?.context?.type === "evaluation" &&
+                                                    snapshot.metadata.context.flagName &&
+                                                    snapshot.metadata.context.method
+                                                        ? `<button class="snapshot-replay" data-snapshot-id="${snapshot.id}" title="Replay evaluation">↻</button>`
+                                                        : ""
+                                                }
                                                 <small>${new Date(snapshot.createdAt).toLocaleString()}</small>
                                                 
                                             </div>

@@ -148,12 +148,14 @@ export function renderSandbox(state) {
                                                 </div>
 
                                                 ${
-                                                    flag.value !== undefined && flag.value !== null
+                                                    flag.value !== undefined &&
+                                                    flag.value !== null
                                                         ? `
                                                             <div class="sandbox-flag-value">
                                                                 <span class="sandbox-value-label">Value</span>
                                                                 <pre>${escapeHTML(
-                                                                    typeof flag.value === "string"
+                                                                    typeof flag.value ===
+                                                                        "string"
                                                                         ? flag.value
                                                                         : JSON.stringify(
                                                                               flag.value,
@@ -178,14 +180,154 @@ export function renderSandbox(state) {
     `;
 }
 export function renderLiveSandboxComparison(result) {
-    const { live, sandbox, comparison } = result;
+    const { live, sandbox, comparison, traitComparison } = result;
     const changes = comparison.changes;
+    const traitDiff = traitComparison.differences;
+    const traitSummary = traitComparison.summary;
 
     function renderFlagState(flag) {
         return `
             <span class="lc-state ${flag.enabled ? "on" : "off"}">
                 ${flag.enabled ? "ON" : "OFF"}
             </span>
+        `;
+    }
+
+    function renderTraitValue(value) {
+        if (value === undefined) {
+            return `<span class="lc-trait-missing">—</span>`;
+        }
+
+        return escapeHTML(JSON.stringify(value, null, 2));
+    }
+
+    function renderTraitCard(type, name, liveValue, sandboxValue) {
+        return `
+            <article class="lc-trait-delta-card ${type}">
+                <div class="lc-trait-delta-header">
+                    <strong>${escapeHTML(name)}</strong>
+                    <span class="lc-diff-badge ${type}">
+                        ${type.toUpperCase()}
+                    </span>
+                </div>
+
+                <div class="lc-trait-delta-values">
+                    <div class="lc-trait-delta-side">
+                        <label>Live</label>
+                        <pre>${renderTraitValue(liveValue)}</pre>
+                    </div>
+
+                    <div class="lc-trait-delta-arrow">→</div>
+
+                    <div class="lc-trait-delta-side">
+                        <label>Sandbox</label>
+                        <pre>${renderTraitValue(sandboxValue)}</pre>
+                    </div>
+                </div>
+            </article>
+        `;
+    }
+
+    function renderTraitDelta() {
+        const total =
+            traitSummary.added +
+            traitSummary.removed +
+            traitSummary.changed;
+
+        if (total === 0) {
+            return `
+                <section class="lc-trait-delta">
+                    <div class="lc-trait-delta-heading">
+                        <div>
+                            <h4>Context Delta</h4>
+                            <p>Differences in identity traits between Live and Sandbox.</p>
+                        </div>
+
+                        <span class="lc-trait-delta-count">
+                            0 differences
+                        </span>
+                    </div>
+
+                    <div class="lc-trait-delta-empty">
+                        <strong>Contexts are identical</strong>
+                        <p>Live and Sandbox have the same traits.</p>
+                    </div>
+                </section>
+            `;
+        }
+
+        const cards = [];
+
+        for (const trait of traitDiff.added) {
+            cards.push(
+                renderTraitCard(
+                    "added",
+                    trait.name,
+                    undefined,
+                    trait.value,
+                ),
+            );
+        }
+
+        for (const trait of traitDiff.removed) {
+            cards.push(
+                renderTraitCard(
+                    "removed",
+                    trait.name,
+                    trait.value,
+                    undefined,
+                ),
+            );
+        }
+
+        for (const trait of traitDiff.changed) {
+            cards.push(
+                renderTraitCard(
+                    "changed",
+                    trait.name,
+                    trait.before,
+                    trait.after,
+                ),
+            );
+        }
+
+        return `
+            <section class="lc-trait-delta">
+                <div class="lc-trait-delta-heading">
+                    <div>
+                        <h4>Context Delta</h4>
+                        <p>Differences in identity traits between Live and Sandbox.</p>
+                    </div>
+
+                    <span class="lc-trait-delta-count">
+                        ${total} ${total === 1 ? "difference" : "differences"}
+                    </span>
+                </div>
+
+                <div class="lc-trait-delta-summary">
+                    ${
+                        traitSummary.changed
+                            ? `<span class="changed">${traitSummary.changed} changed</span>`
+                            : ""
+                    }
+
+                    ${
+                        traitSummary.added
+                            ? `<span class="added">${traitSummary.added} added</span>`
+                            : ""
+                    }
+
+                    ${
+                        traitSummary.removed
+                            ? `<span class="removed">${traitSummary.removed} removed</span>`
+                            : ""
+                    }
+                </div>
+
+                <div class="lc-trait-delta-list">
+                    ${cards.join("")}
+                </div>
+            </section>
         `;
     }
 
@@ -230,10 +372,13 @@ export function renderLiveSandboxComparison(result) {
             <div class="lc-diff-list">
                 ${
                     changes.length
-                        ? changes.map(change => `
+                        ? changes
+                              .map(
+                                  (change) => `
                             <article class="lc-diff-card ${escapeHTML(change.type)}">
                                 <div class="lc-diff-title">
                                     <strong>${escapeHTML(change.name)}</strong>
+
                                     <span class="lc-diff-badge ${escapeHTML(change.type)}">
                                         ${escapeHTML(change.type.toUpperCase())}
                                     </span>
@@ -257,13 +402,15 @@ export function renderLiveSandboxComparison(result) {
                                             </div>
 
                                             ${
-                                                JSON.stringify(change.before.value) !== JSON.stringify(change.after.value)
+                                                JSON.stringify(change.before.value) !==
+                                                JSON.stringify(change.after.value)
                                                     ? `
                                                         <div class="lc-value-diff">
                                                             <div>
                                                                 <label>Live value</label>
                                                                 <pre>${escapeHTML(JSON.stringify(change.before.value, null, 2) ?? "null")}</pre>
                                                             </div>
+
                                                             <div>
                                                                 <label>Sandbox value</label>
                                                                 <pre>${escapeHTML(JSON.stringify(change.after.value, null, 2) ?? "null")}</pre>
@@ -275,23 +422,28 @@ export function renderLiveSandboxComparison(result) {
                                         `
                                         : `
                                             <div class="lc-diff-description">
-                                                ${change.type === "added"
-                                                    ? "This flag exists in Sandbox but not in Live."
-                                                    : "This flag exists in Live but not in Sandbox."
+                                                ${
+                                                    change.type === "added"
+                                                        ? "This flag exists in Sandbox but not in Live."
+                                                        : "This flag exists in Live but not in Sandbox."
                                                 }
                                             </div>
                                         `
                                 }
                             </article>
-                        `).join("")
+                        `,
+                              )
+                              .join("")
                         : `
                             <div class="lc-empty">
-                                <strong>No differences detected</strong>
+                                <strong>No flag differences detected</strong>
                                 <p>Live and Sandbox currently evaluate the same flags.</p>
                             </div>
                         `
                 }
             </div>
+
+            ${renderTraitDelta()}
         </section>
     `;
 }
