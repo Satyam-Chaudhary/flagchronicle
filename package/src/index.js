@@ -3,6 +3,7 @@ import { mountHUD } from './hud/index.js'
 import { scanFlagElements, toggleXray } from './xray/index.js'
 import { openDatabase, getEvents } from './storage/database.js'
 // import { replayEvaluation } from './replay/engine.js'
+import { setLiveClient } from './instrumentation/liveClient.js'
 
 const FlagChronicle = {
     async attach({ flagsmith }) {
@@ -11,7 +12,7 @@ const FlagChronicle = {
         }
 
         await openDatabase()
-
+        setLiveClient(flagsmith)
         instrumentFlagsmith(flagsmith)
         mountHUD()
 

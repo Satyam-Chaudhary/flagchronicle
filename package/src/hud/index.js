@@ -22,6 +22,7 @@ import {
     renderSandbox,
     renderTraitRow,
     collectKeyValueTraits,
+    renderLiveSandboxComparison,
 } from "./sandbox.js";
 
 import { renderSnapshots } from "./snapshots.js";
@@ -31,6 +32,8 @@ import { captureSnapshot } from "../snapshots/capture.js";
 import { compareSnapshots } from "../snapshots/diff.js";
 
 import { replayEvaluation } from "../replay/engine.js";
+
+import { compareLiveAndSandbox } from "../comparison/compareLiveAndSandbox.js";
 
 export function mountHUD() {
     if (document.getElementById("flagchronicle-root")) return;
@@ -414,6 +417,28 @@ export function mountHUD() {
         }
 
         body.innerHTML = renderSandbox(state);
+        const comparisonResult = compareLiveAndSandbox();
+
+        const sandboxResults = body.querySelector(".sandbox-results");
+
+        if (sandboxResults) {
+            sandboxResults.insertAdjacentHTML(
+                "beforeend",
+                renderLiveSandboxComparison(comparisonResult),
+            );
+        }
+        const evaluationsToggle = body.querySelector(".sandbox-results-toggle");
+        const evaluationsContent = body.querySelector(
+            ".sandbox-evaluations-content",
+        );
+        const evaluationsIcon = body.querySelector(".sandbox-toggle-icon");
+
+        evaluationsToggle.addEventListener("click", () => {
+            const isCollapsed = evaluationsContent.hidden;
+
+            evaluationsContent.hidden = !isCollapsed;
+            evaluationsIcon.textContent = isCollapsed ? "▾" : "▸";
+        });
         const kvEditor = body.querySelector(".sandbox-kv-editor");
         const jsonEditor = body.querySelector(".sandbox-json-editor");
 
