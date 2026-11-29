@@ -147,7 +147,7 @@ The current project includes the following developer tools.
 
 <!-- Replace the link with the public demo video URL when available. -->
 
-[Watch the FlagChronicle demo](#)
+[Watch the FlagChronicle demo](https://youtu.be/KY_l2OE5gbY)
 
 ---
 
