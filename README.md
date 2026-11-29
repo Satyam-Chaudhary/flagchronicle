@@ -64,6 +64,12 @@ FlagChronicle does not replace Flagsmith or implement its own feature-flag targe
 
 ---
 
+### Demo Video
+
+<!-- Replace the link with the public demo video URL when available. -->
+
+[Watch the FlagChronicle demo](https://youtu.be/KY_l2OE5gbY)
+
 ## Features
 
 The current project includes the following developer tools.
@@ -143,11 +149,7 @@ The current project includes the following developer tools.
 ![FlagChronicle X-Ray](docs/images/06-xray.png)
 
 
-### Demo Video
 
-<!-- Replace the link with the public demo video URL when available. -->
-
-[Watch the FlagChronicle demo](https://youtu.be/KY_l2OE5gbY)
 
 ---
 
@@ -551,70 +553,6 @@ npm install
 npm run dev
 ```
 
-### Suggested Validation Checklist
-
-Before recording a demo or submitting changes, verify the following in the running application:
-
-- [ ] Pulseboard starts successfully.
-- [ ] The Flagsmith client initializes with the intended environment.
-- [ ] The three demo identities can be selected and evaluated.
-- [ ] The four demo flags produce the expected behavior for the configured identities.
-- [ ] The Flag Inspector displays observed evaluation information.
-- [ ] The Evaluation Timeline displays captured events.
-- [ ] A snapshot can be captured and opened.
-- [ ] Two snapshots can be selected and compared.
-- [ ] A compatible snapshot can be replayed.
-- [ ] Replay is clearly understood to use the current Flagsmith configuration.
-- [ ] The Identity & Trait Sandbox can evaluate a hypothetical trait context.
-- [ ] Live vs Sandbox displays the difference between the live and sandbox results.
-- [ ] X-Ray discovers and highlights elements annotated with `data-flag`.
-- [ ] The Remote Configuration Inspector displays the available configuration value.
-- [ ] The HUD does not interfere with the host application's layout or interactions.
-
----
-
-## Demo Walkthrough
-
-A suggested order for a short project demonstration:
-
-1. Introduce Pulseboard and open the FlagChronicle HUD.
-2. Inspect a feature flag and show its observed evaluation information.
-3. Switch between Alex, Jordan, and Sarah to demonstrate identity-dependent behavior.
-4. Open the Evaluation Timeline and select an evaluation event.
-5. Capture a snapshot and inspect its recorded context.
-6. Compare two snapshots.
-7. Replay a compatible evaluation and explain that replay uses the current Flagsmith configuration.
-8. Change a hypothetical trait in the Sandbox.
-9. Compare the live and sandbox results.
-10. Enable X-Ray and highlight a `data-flag`-annotated UI element.
-11. Inspect the `pricing_config` remote configuration value.
-
-Keep the replay limitation explicit in the demo: FlagChronicle re-runs a supported evaluation with recorded identity/traits against the current configuration; it does not recreate the historical application runtime.
-
----
-
-## Contributing
-
-Contributions, bug reports, and suggestions are welcome.
-
-When contributing:
-
-1. Explain the issue or proposed improvement clearly.
-2. Keep Flagsmith responsible for real feature-flag evaluation and targeting.
-3. Distinguish live evaluation data from sandbox or replay results.
-4. Preserve the documented replay and X-Ray limitations.
-5. Avoid documenting internal module paths or APIs as stable until they are intentionally made public.
-6. Include screenshots or a short recording for user-facing HUD changes when possible.
-
-For larger changes, open an issue or discussion before starting implementation so the proposed direction can be reviewed.
-
----
-
-## License
-
-No license has been specified here because the repository's selected license has not been confirmed. Add the intended `LICENSE` file and update this section before publishing the project for reuse.
-
----
 
 <p align="center">
   Built to make feature-flag debugging more observable.
