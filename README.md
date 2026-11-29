@@ -331,7 +331,7 @@ The actual value displayed by the Inspector depends on the configuration set in 
 Replace the placeholder with the URL of your FlagChronicle repository:
 
 ```bash
-git clone <YOUR_REPOSITORY_URL> flagchronicle_wmd
+git clone https://github.com/Satyam-Chaudhary/flagchronicle.git flagchronicle_wmd
 cd flagchronicle_wmd
 ```
 
