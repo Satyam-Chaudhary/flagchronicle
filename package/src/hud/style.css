@@ -1812,10 +1812,9 @@
 
 .replay-comparison {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 10px;
 }
-
 .replay-result {
     border: 1px solid var(--border);
     border-radius: 9px;
@@ -1851,8 +1850,9 @@
 
 .replay-result pre {
     white-space: pre-wrap;
-    word-break: break-word;
-    font-size: 11px;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    font-size: 10px;
     line-height: 1.5;
     padding: 9px;
     border-radius: 6px;
@@ -1861,6 +1861,8 @@
     border: 1px solid var(--border);
     overflow-x: auto;
     min-height: 40px;
+    max-width: 100%;
+    box-sizing: border-box;
 }
 
 .replay-result small {

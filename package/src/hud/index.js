@@ -198,6 +198,24 @@ export function mountHUD() {
         });
     }
 
+    function formatReplayValue(value) {
+        if (value === undefined) return "undefined";
+
+        if (typeof value === "string") {
+            try {
+                value = JSON.parse(value);
+            } catch {
+                return value;
+            }
+        }
+
+        try {
+            return JSON.stringify(value, null, 2);
+        } catch {
+            return String(value);
+        }
+    }
+
     async function showReplayResult(result, backAction) {
         const changed =
             JSON.stringify(result.original.result) !==
@@ -232,7 +250,11 @@ export function mountHUD() {
                     <div class="replay-context-item">
                         <span class="replay-context-label">TRAITS</span>
                         <pre class="replay-traits">${escapeHTML(
-                            JSON.stringify(result.original.identityTraits ?? {}, null, 2),
+                            JSON.stringify(
+                                result.original.identityTraits ?? {},
+                                null,
+                                2,
+                            ),
                         )}</pre>
                     </div>
                 </div>
@@ -243,7 +265,7 @@ export function mountHUD() {
                             <span class="replay-card-label">RECORDED</span>
                             <h4>Original</h4>
                         </div>
-                        <pre>${escapeHTML(JSON.stringify(result.original.result, null, 2) ?? "undefined")}</pre>
+                        <pre class="replay-value">${escapeHTML(formatReplayValue(result.original.result))}</pre>
                         <small>${escapeHTML(result.original.timestamp ?? "")}</small>
                     </div>
 
@@ -252,7 +274,7 @@ export function mountHUD() {
                             <span class="replay-card-label">RE-EVALUATED</span>
                             <h4>Replay</h4>
                         </div>
-                        <pre>${escapeHTML(JSON.stringify(result.replay.result, null, 2) ?? "undefined")}</pre>
+                        <pre class="replay-value">${escapeHTML(formatReplayValue(result.replay.result))}</pre>
                         <small>${escapeHTML(result.replay.timestamp ?? "")}</small>
                     </div>
                 </div>
@@ -273,7 +295,10 @@ export function mountHUD() {
             </div>
         `;
 
-        body.querySelector(".replay-back").addEventListener("click", backAction);
+        body.querySelector(".replay-back").addEventListener(
+            "click",
+            backAction,
+        );
     }
 
     let timelineRenderId = 0;
@@ -661,7 +686,9 @@ export function mountHUD() {
 
                 const snapshotId = button.dataset.snapshotId;
                 const snapshots = await getSnapshots();
-                const snapshot = snapshots.find((item) => item.id === snapshotId);
+                const snapshot = snapshots.find(
+                    (item) => item.id === snapshotId,
+                );
                 const evaluationEvent = snapshot?.metadata?.context;
 
                 if (!evaluationEvent) {
@@ -673,6 +700,19 @@ export function mountHUD() {
 
                 try {
                     const result = await replayEvaluation(evaluationEvent);
+                    function formatReplayValue(value) {
+                        if (value === undefined) return "undefined";
+
+                        if (typeof value === "string") {
+                            try {
+                                value = JSON.parse(value);
+                            } catch {
+                                return value;
+                            }
+                        }
+
+                        return JSON.stringify(value, null, 2);
+                    }
                     await showReplayResult(result, () => {
                         renderSnapshotsView();
                     });
